@@ -1,0 +1,13 @@
+{
+  "name": "freehub-aggregator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FreeHub — 免费大模型 API 聚合网关（OpenAI 兼容，多供应商路由/回退/额度保护）",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "check": "node scripts/smoke.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

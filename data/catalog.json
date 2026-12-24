@@ -1,0 +1,1959 @@
+{
+  "generatedAt": "2026-12-24",
+  "source": "https://yangmaoswitch.github.io/website/m/deepseek-deepseek-v4-1-flash.html",
+  "sourceName": "羊毛switch · DeepSeek V4.1 Flash 免费供应商目录（43 家供应商，其中 21 家可免费调用）",
+  "targetModel": {
+    "canonical": "deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "vendor": "DeepSeek",
+    "context": 1048576,
+    "maxOutput": 393216,
+    "released": "2026-09-10",
+    "tags": [
+      "视觉",
+      "工具调用",
+      "推理",
+      "开源权重",
+      "1M 上下文"
+    ],
+    "description": "DeepSeek 的开源模型。上下文 1M，可输入文本、图片，支持工具调用，支持推理（思考）模式。"
+  },
+  "providers": [
+    {
+      "id": "inferaft",
+      "name": "Inferaft",
+      "vendor": "Inferaft",
+      "region": "海外",
+      "homepage": "https://inferaft.com",
+      "registerUrl": "https://inferaft.com/dashboard/keys",
+      "keyUrl": "https://inferaft.com/dashboard/keys",
+      "docsUrl": "https://inferaft.com/docs",
+      "baseUrl": "https://inferaft.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI Chat Completions",
+        "Anthropic Messages",
+        "OpenAI Responses"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "每日免费 5M tokens",
+      "quota": "无需订阅：deepseek-v4.1-flash 每天免费 5,000,000 tokens（每日重置）；其他模型需订阅套餐或充值余额，否则返回 402 subscription_required。",
+      "notes": "OpenAI / Anthropic / Responses 三种协议；10 个并发请求、每分钟最多 1,200 次启动；请求最长排队 45 秒、总时限 15 分钟；推理默认开启，思考 token 计入输出。当前密钥为免费档，12 个模型中仅 deepseek-v4.1-flash 可用。",
+      "source": "用户提供密钥",
+      "builtin": true,
+      "priority": 2,
+      "free": true,
+      "quotaGuard": {
+        "model": "deepseek-v4.1-flash",
+        "dailyTokens": 5000000
+      },
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "用户提供 API Key（2026-12-24）。已通过 GET /v1/models 与 POST /v1/chat/completions（含流式）实测。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 393216,
+          "input": 0.12075,
+          "output": 0.483,
+          "tier": "standard",
+          "free": true,
+          "available": true,
+          "note": "Fast reasoning model with vision and 1M-token context. Serving the December checkpoint, DeepSeek-V4.1-Flash-1214.",
+          "reasoning": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "glm-5.3-flash",
+          "canonical": "glm-5.3-flash",
+          "name": "GLM 5.3 Flash",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 65536,
+          "input": 0.12075,
+          "output": 0.4025,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Vision-capable fast tier of GLM 5.3 with 1M-token context."
+        },
+        {
+          "id": "qwen4-35b",
+          "canonical": "qwen4-35b",
+          "name": "Qwen4 35B",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 262144,
+          "input": 0.0483,
+          "output": 0.2898,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Qwen's newest small MoE (35B, 3B active), 1M context, measured 250-270 tok/s."
+        },
+        {
+          "id": "qwen-3.8-27b",
+          "canonical": "qwen-3.8-27b",
+          "name": "Qwen 3.8 27B",
+          "modality": "text",
+          "context": 262128,
+          "maxOutput": 131072,
+          "input": 0.36225,
+          "output": 2.576,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Dense 27B VL model with speculative decoding."
+        },
+        {
+          "id": "gemma-4-31b",
+          "canonical": "gemma-4-31b",
+          "name": "Gemma 4 31B",
+          "modality": "text",
+          "context": 262128,
+          "maxOutput": 16384,
+          "input": 0.11592,
+          "output": 0.3381,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Multimodal (text + vision) with tool calling."
+        },
+        {
+          "id": "mimo-v2.6-pro",
+          "canonical": "mimo-v2.6-pro",
+          "name": "MiMo V2.6 Pro",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 393216,
+          "input": 0.350175,
+          "output": 0.70035,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Xiaomi's 1T MoE (42B active) with vision, tool calling and 1M context."
+        },
+        {
+          "id": "glm-5.3",
+          "canonical": "glm-5.3",
+          "name": "GLM 5.3",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 65536,
+          "input": 1.16725,
+          "output": 3.6225,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Reasoning is always on; reasoning_effort selects how much. 1M-token context."
+        },
+        {
+          "id": "kimi-k3.1-pro",
+          "canonical": "kimi-k3.1-pro",
+          "name": "Kimi K3.1 Pro",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 65536,
+          "input": 1.61,
+          "output": 8.05,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "Flagship. Moonshot's current Kimi with graded reasoning, vision and 1M context."
+        },
+        {
+          "id": "ergo",
+          "canonical": "ergo",
+          "name": "Amazon Ergo",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 131072,
+          "input": 0.805,
+          "output": 2.415,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "preview": true,
+          "note": "Preview. Amazon's first open-weight model: text-only MoE for long-horizon agent work."
+        },
+        {
+          "id": "inkling-2-mini",
+          "canonical": "inkling-2-mini",
+          "name": "Inkling 2 Mini",
+          "modality": "text",
+          "context": 262128,
+          "maxOutput": 65536,
+          "input": 0.0805,
+          "output": 0.322,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "preview": true,
+          "note": "Preview. Thinking Machines' looped-transformer reasoning model with vision and tool calling."
+        },
+        {
+          "id": "deepseek-v4.1-flash-speed",
+          "canonical": "deepseek-v4.1-flash-speed",
+          "name": "DeepSeek V4.1 Flash Speed",
+          "modality": "text",
+          "context": 1048560,
+          "maxOutput": 393216,
+          "input": 1.2075,
+          "output": 4.83,
+          "tier": "speed",
+          "free": false,
+          "available": false,
+          "note": "Same DeepSeek V4.1 Flash on a reserved speed lane: about 1.5-2x faster output.",
+          "reasoning": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "z-image-turbo",
+          "canonical": "z-image-turbo",
+          "name": "Z-Image-Turbo",
+          "modality": "image",
+          "context": 4096,
+          "maxOutput": 4,
+          "input": 0,
+          "output": 0,
+          "tier": "standard",
+          "free": false,
+          "available": false,
+          "note": "9-step distilled 6B text-to-image checkpoint (/v1/images/generations)."
+        }
+      ],
+      "rules": {
+        "rpm": 1200,
+        "maxConcurrent": 10,
+        "windows": [
+          {
+            "id": "daily_tokens",
+            "type": "tokens",
+            "period": "daily",
+            "limit": 5000000,
+            "model": "deepseek-v4.1-flash",
+            "note": "免费档无需订阅：deepseek-v4.1-flash 每天 5,000,000 tokens（思考 token 计入输出）；用尽后自动切换到其它供应商，次日 00:00 重置。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "aethercompute",
+      "name": "AetherComputee",
+      "vendor": "AetherComputee",
+      "region": "海外",
+      "homepage": "https://aethercomputee.com",
+      "registerUrl": "https://aethercomputee.com",
+      "keyUrl": "https://aethercomputee.com",
+      "docsUrl": "https://aethercomputee.com/docs",
+      "baseUrl": "https://api.aethercomputee.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "Free 计划：每日可领取 500 万 tokens",
+      "quota": "文档标注 Free 计划每日在控制台领取 500 万 tokens，月上限 5000 万，5 RPM、5 并发。未领取时对话返回 429 insufficient_quota。",
+      "notes": "新地址 /v1/models 已实测返回 7 个模型。DeepSeek V4.1 Flash 的 API ID 为 deepseek-v4.1-flash。",
+      "source": "用户提供密钥及接口文档",
+      "builtin": true,
+      "priority": 3,
+      "free": true,
+      "rules": {
+        "maxConcurrent": 5,
+        "windows": [
+          {
+            "id": "free_daily",
+            "type": "tokens",
+            "period": "daily",
+            "limit": 5000000,
+            "note": "每日在供应商控制台领取"
+          }
+        ],
+        "rpm": 5
+      },
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "新域名模型列表已验证。免费对话需要在控制台领取当天额度。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash (Free)",
+          "modality": "text",
+          "context": 200000,
+          "maxOutput": 128000,
+          "input": 0,
+          "output": 0,
+          "free": true,
+          "available": true,
+          "note": "Free 计划可用，每天需要领取免费额度。",
+          "aliases": [
+            "deepseek-v4-1-flash"
+          ],
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fortytwo",
+      "name": "Fortytwo Network",
+      "vendor": "Fortytwo (Fortytwo MENA Limited)",
+      "region": "海外",
+      "homepage": "https://fortytwo.network",
+      "registerUrl": "https://platform.fortytwo.network",
+      "keyUrl": "https://platform.fortytwo.network",
+      "docsUrl": "https://docs.fortytwo.network/",
+      "baseUrl": "https://api.fortytwo.network/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI Chat Completions"
+      ],
+      "requirements": [
+        "邮箱",
+        "预付费 credits（$5 起充值）"
+      ],
+      "quotaShort": "预付费 credits（$5 起），无免费模型",
+      "quota": "按量预付费：在 platform.fortytwo.network → Credits → Buy credits 充值（单次 $5–$10,000，credits 永不过期）；也可在 Credits 页 Redeem promo code 兑换促销额度（有过期时间、可能限定模型）。当前没有任何 :free 模型（官方文档 Free models 一节明确：No free model is available right now）。计费：DeepSeek V4.1 Flash 1214 输入 $0.15 / 输出 $0.60 / 缓存 $0.003 每百万 tokens；Qwen4-35B-A3B 输入 $0.06 / 输出 $0.36；Laser Blue 输入 $0.225 / 输出 $0.90；推理 token 按输出计费；web search $0.008/次。",
+      "notes": "OpenAI 兼容：GET https://api.fortytwo.network/v1/models（3 个模型）、POST /v1/chat/completions（支持 SSE 流式、reasoning_effort none/minimal/low/medium/high/xhigh/max、工具调用、json_schema 结构化输出、图片输入）。Core 档（默认）每模型 30 RPM / 750 RPH，所有密钥共享限额。错误码：402 insufficient_quota（余额用尽）、402 payment_hold、402 account_spend_limit_reached、429 billing_limit_exceeded（密钥消费上限）、429 rate_limit_exceeded、429 token_quota_exceeded。⚠ 实测 2026-12-24 11:03：GET /models 返回 200（3 个模型），3 个模型 POST /v1/chat/completions 均返回 HTTP 402 insufficient_quota「The account balance is exhausted.」——当前密钥所属账户余额为 0，需充值后调用；网关已接入并在充值后自动可用。",
+      "source": "用户提供密钥（文档 https://docs.fortytwo.network/）",
+      "builtin": true,
+      "priority": 4,
+      "free": false,
+      "registration": {
+        "status": "connected",
+        "label": "已接入（余额不足）",
+        "detail": "用户提供 API Key（2026-12-24 11:00）。GET /v1/models 实测 200（fortytwo/laser-blue、deepseek/deepseek-v4.1-flash-1214、qwen/qwen4-35b-a3b）；三个模型 POST /v1/chat/completions 均返回 HTTP 402 insufficient_quota「The account balance is exhausted.」。该平台无免费模型、按预付费 credits 计费：请到 https://platform.fortytwo.network → Credits → Buy credits 充值（$5 起），或到 Credits 页 Redeem promo code 兑换促销额度；充值后网关自动恢复调用。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1214",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 393216,
+          "input": 0.15,
+          "output": 0.6,
+          "cacheRead": 0.003,
+          "free": false,
+          "available": true,
+          "note": "长上下文模型：agentic coding、工具调用、大文档；1M 上下文、393K 最大输出；推理强度 none/minimal/low/medium(默认)/high/xhigh/max；支持图片输入与 json_schema。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          }
+        },
+        {
+          "id": "qwen/qwen4-35b-a3b",
+          "canonical": "qwen4-35b",
+          "name": "Qwen4-35B-A3B",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 131072,
+          "input": 0.06,
+          "output": 0.36,
+          "cacheRead": 0.003,
+          "free": false,
+          "available": true,
+          "note": "高效 1M 上下文模型（35B 总参 / 3B 激活），适合长时运行的 agent 与 coding；支持图片输入、工具调用、结构化输出。"
+        },
+        {
+          "id": "fortytwo/laser-blue",
+          "canonical": "laser-blue",
+          "name": "Laser Blue",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 393216,
+          "input": 0.225,
+          "output": 0.9,
+          "cacheRead": 0.004,
+          "free": false,
+          "available": true,
+          "note": "Fortytwo 基于 DeepSeek V4.1 Flash 1214 后训练的推理模型，面向 ML 研究、数学与 agentic coding。"
+        }
+      ],
+      "rules": {
+        "rpm": 30,
+        "maxConcurrent": 4,
+        "windows": [
+          {
+            "id": "prepaid_credits",
+            "type": "usd",
+            "period": "daily",
+            "limit": null,
+            "adaptive": true,
+            "note": "预付费 credits 余额（无免费额度、无每日赠送）：网关不自设上限，完全按上游计费；402 insufficient_quota / payment_hold / account_spend_limit_reached 时熔断到次日 00:00 并自动切换到其它供应商，充值后在「供应商」页点「立即恢复」即可立刻回到候选链。DeepSeek V4.1 Flash 1214：输入 $0.15 / 输出 $0.60 / 缓存 $0.003 每百万 tokens。"
+          }
+        ]
+      },
+      "thinkingMode": "reasoning_effort"
+    },
+    {
+      "id": "amd-radeon",
+      "name": "AMD Radeon Cloud",
+      "vendor": "AMD · Token Factory",
+      "region": "国内",
+      "homepage": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "registerUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "keyUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "docsUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "AMD 开发者账号（Radeon Cloud Token Factory）"
+      ],
+      "quotaShort": "每日 $5 额度 + 60 次/分钟",
+      "quota": "响应头 x-ratelimit-limit-user-daily-usd=5：每个账号每日 $5 用量额度（北京时间 00:00 重置，响应头实时返回剩余额度）；每分钟 60 次请求（x-ratelimit-limit-user-rpm=60）。按量计费：DeepSeek-V4.1-Flash 输入 $0.28 / 输出 $0.56 每百万 tokens，缓存读取 $0.0056。",
+      "notes": "Token Factory 共 16 个模型：15 个对话/视觉模型 + 1 个 embedding + 3 个决策路由模型（Clef / d3 / d3-flash，输出 decision，非对话）。全部标记为 experimental；支持 reasoning_effort（推理）、tools、response_format、视觉输入；流式 SSE 带 usage 与 cost；OpenAI 与 Anthropic 协议共用同一 Base URL（/chat/completions、/messages）。实测首字 1.6s–21s 波动，单次响应极小（$0.000004–$0.00007）。",
+      "source": "用户提供密钥（截图 + curl 示例）",
+      "builtin": true,
+      "priority": 1,
+      "free": true,
+      "thinkingMode": "reasoning_effort",
+      "quotaGuard": {
+        "model": "DeepSeek-V4.1-Flash",
+        "dailyUsd": 5
+      },
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "用户提供 API Key（2026-12-24）。已通过 GET /v1/models（16 个模型）与 POST /v1/chat/completions（非流式/流式/推理）实测，9 个模型返回 200。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "DeepSeek-V4.1-Flash",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": null,
+          "input": 0.28,
+          "output": 0.56,
+          "cacheRead": 0.0056,
+          "free": true,
+          "available": true,
+          "note": "DeepSeek-V4.1-Flash（build 1214）由 AMD GPU Cloud 提供；支持视觉、工具调用与 reasoning_effort 推理。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          }
+        },
+        {
+          "id": "DeepSeek-V4-Flash",
+          "canonical": "deepseek-v4-flash",
+          "name": "DeepSeek V4 Flash",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": null,
+          "input": 0.14,
+          "output": 0.28,
+          "cacheRead": 0.0028,
+          "free": true,
+          "available": true,
+          "note": "DeepSeek V4 Flash，1M 上下文，支持工具调用与推理。"
+        },
+        {
+          "id": "GLM-5.3-Flash",
+          "canonical": "glm-5.3-flash",
+          "name": "GLM 5.3 Flash",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": null,
+          "input": 0.14,
+          "output": 0.28,
+          "cacheRead": 0.0028,
+          "free": true,
+          "available": true,
+          "note": "GLM 5.3 Flash，视觉 + 工具调用 + 推理。"
+        },
+        {
+          "id": "Qwen4-35B-A3B",
+          "canonical": "qwen4-35b",
+          "name": "Qwen4 35B-A3B",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "Qwen4 35B-A3B（35B 总参 / 3B 激活），1M 上下文，视觉 + 工具调用。"
+        },
+        {
+          "id": "Gemma-4-31B-IT",
+          "canonical": "gemma-4-31b",
+          "name": "Gemma 4 31B IT",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "Gemma 4 31B IT，多模态 + 工具调用。"
+        },
+        {
+          "id": "Qwen3.8-27B",
+          "canonical": "qwen-3.8-27b",
+          "name": "Qwen 3.8 27B",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "Qwen 3.8 27B 多模态模型。"
+        },
+        {
+          "id": "Qwen3.8-Flash-Next",
+          "canonical": "qwen3.8-flash-next",
+          "name": "Qwen3.8 Flash Next",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": null,
+          "input": 0.03666,
+          "output": 0.07333,
+          "cacheRead": 0.00073,
+          "free": true,
+          "available": true,
+          "note": "默认先输出推理内容（message.reasoning），需要给足 max_tokens 才会出现正文。"
+        },
+        {
+          "id": "MiMo-V2.6-Flash",
+          "canonical": "mimo-v2.6-flash",
+          "name": "MiMo V2.6 Flash",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": null,
+          "input": 0.14,
+          "output": 0.28,
+          "cacheRead": 0.0028,
+          "free": true,
+          "available": true,
+          "note": "小米 MiMo V2.6 Flash，1M 上下文，视觉 + 工具调用。"
+        },
+        {
+          "id": "Hy4-flash",
+          "canonical": "hy4-flash",
+          "name": "Hy4 Flash",
+          "modality": "text",
+          "context": 1048320,
+          "maxOutput": null,
+          "input": 0.14,
+          "output": 0.28,
+          "cacheRead": 0.0028,
+          "free": true,
+          "available": true,
+          "note": "腾讯混元 Hy4 Flash，视觉 + 工具调用。"
+        },
+        {
+          "id": "MiniCPM5-2B",
+          "canonical": "minicpm5-2b",
+          "name": "MiniCPM5 2B",
+          "modality": "text",
+          "context": 131072,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "面壁 MiniCPM5 2B 小模型。"
+        },
+        {
+          "id": "MiniCPM-V-4.7-1B",
+          "canonical": "minicpm-v-4.7-1b",
+          "name": "MiniCPM-V 4.7 1B",
+          "modality": "text",
+          "context": 200000,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "面壁 MiniCPM-V 4.7 1B 多模态小模型。"
+        },
+        {
+          "id": "MiniCPM-V-4.7-35B-A3B",
+          "canonical": "minicpm-v-4.7-35b-a3b",
+          "name": "MiniCPM-V 4.7 35B-A3B",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0.07,
+          "cacheRead": 0.0007,
+          "free": true,
+          "available": true,
+          "note": "面壁 MiniCPM-V 4.7 35B-A3B 多模态模型。"
+        },
+        {
+          "id": "Qwen3-Embedding-8B",
+          "canonical": "qwen3-embedding-8b",
+          "name": "Qwen3 Embedding 8B",
+          "modality": "embedding",
+          "context": null,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0,
+          "free": true,
+          "available": false,
+          "note": "向量模型（/embeddings），当前网关未代理 embeddings 接口。"
+        },
+        {
+          "id": "Clef",
+          "canonical": "clef",
+          "name": "Clef",
+          "modality": "decision",
+          "context": null,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0,
+          "free": true,
+          "available": false,
+          "note": "动态辅助路由/决策服务（输出 decision），非对话模型。"
+        },
+        {
+          "id": "d3",
+          "canonical": "d3",
+          "name": "d3",
+          "modality": "decision",
+          "context": null,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0,
+          "free": true,
+          "available": false,
+          "note": "动态决策路由模型（输出 decision），非对话模型。"
+        },
+        {
+          "id": "d3-flash",
+          "canonical": "d3-flash",
+          "name": "d3-flash",
+          "modality": "decision",
+          "context": null,
+          "maxOutput": null,
+          "input": 0.035,
+          "output": 0,
+          "free": true,
+          "available": false,
+          "note": "动态决策路由模型（输出 decision），非对话模型。"
+        }
+      ],
+      "rules": {
+        "rpm": 60,
+        "maxConcurrent": 4,
+        "headerSync": true,
+        "windows": [
+          {
+            "id": "daily_usd",
+            "type": "usd",
+            "period": "daily",
+            "limit": 5,
+            "note": "每日 $5 用量额度（北京时间 00:00 重置，响应头 x-ratelimit-* 实时返回剩余额度与 RPM）；按量计费 DeepSeek-V4.1-Flash 输入 $0.28 / 输出 $0.56 每百万 tokens。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hms",
+      "name": "100milionseek",
+      "vendor": "100milionseek",
+      "region": "海外",
+      "homepage": "https://100milionseek.top",
+      "registerUrl": "https://100milionseek.top",
+      "keyUrl": "https://100milionseek.top",
+      "docsUrl": "https://100milionseek.top/docs",
+      "baseUrl": "https://100milionseek.top/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI Chat Completions"
+      ],
+      "requirements": [
+        "邮箱注册"
+      ],
+      "quotaShort": "一次性 100M tokens（注册即送，不重置）",
+      "quota": "免费账户注册即送 100,000,000 tokens 一次性额度（用完后不补充，需购买 Starter $5 / Builder $9 / Scale $20 等套餐按日限额）；每个响应带 x-quota-limit / x-quota-used / x-quota-remaining / x-quota-reset 头，剩余额度用尽后返回 429 daily_quota_exceeded + Retry-After。",
+      "notes": "OpenAI 兼容：GET /v1/models（deepseek-v4.1-flash-free，另有 /v1/systemone 的 jev-1.13-free 评判模型，网关不代理）；POST /v1/chat/completions 支持 SSE 流式、tools、思考（流式 delta.reasoning_content 或 content 前缀），实测 reasoning_effort none / high 可控制思考。模型为真实 DeepSeek V4.1 Flash 1214；198K 上下文、64K 最大输出；并行上限 5 个请求（超出 429 session_limit_reached）；免费计划请求体 < 2MB；官方不保证 prompt 缓存。实测 2026-12-24：/v1/models 200（2 个模型），/v1/chat/completions 非流式与流式均 200，响应头 x-quota-remaining=100,000,000，prompt 含 650 左右固定系统开销。",
+      "source": "用户提供密钥（文档 https://100milionseek.top/docs）",
+      "builtin": true,
+      "priority": 4,
+      "free": true,
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "用户提供 API Key（2026-12-24 11:13）。实测 GET /v1/models（2 个模型）200，POST /v1/chat/completions（非流式/流式）200，额度 100,000,000 tokens 剩余充足。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-free",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash (free)",
+          "modality": "text",
+          "context": 198000,
+          "maxOutput": 65536,
+          "input": 0,
+          "output": 0,
+          "free": true,
+          "available": true,
+          "note": "真实 DeepSeek V4.1 Flash 1214；198K 上下文、64K 最大输出；实测可用 reasoning_effort none / high 控制思考。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "high"
+            ]
+          }
+        }
+      ],
+      "rules": {
+        "maxConcurrent": 5,
+        "windows": [
+          {
+            "id": "one_time_tokens",
+            "type": "tokens",
+            "period": "one_time",
+            "limit": 100000000,
+            "model": "deepseek-v4.1-flash-free",
+            "note": "一次性 100,000,000 tokens（注册赠送、不重置，计费按 usage.prompt_tokens + completion_tokens）；用尽后自动切换到其它供应商，需购买套餐或换密钥。"
+          }
+        ],
+        "maxRequestBytes": 2000000
+      }
+    },
+    {
+      "id": "electronhub",
+      "name": "Electron Hub",
+      "vendor": "Electron Hub",
+      "region": "海外",
+      "homepage": "https://electronhub.ai",
+      "registerUrl": "https://app.electronhub.ai",
+      "keyUrl": "https://app.electronhub.ai",
+      "docsUrl": "https://docs.electronhub.ai/billing/credits.md",
+      "baseUrl": "https://api.electronhub.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱 / Google / Discord"
+      ],
+      "quotaShort": "每周 $0.25 + 每日 10 次免费模型",
+      "quota": "每周赠送 $0.25（周日 21:00 UTC 重置、不累加）；每天 10 次 Neutrinos（仅 :free 模型，可看广告加到最多 200 次）；免费计划调用 :free 模型前必须验证 Discord 账号，否则 403；每分钟最多 5 次请求。",
+      "notes": "免费计划不需要信用卡；每人只能一个账号，禁止多账号刷额度；免费模型输出可能被用于训练。",
+      "source": "https://yangmaoswitch.github.io/website/p/electronhub.html",
+      "builtin": true,
+      "priority": 30,
+      "free": true,
+      "registration": {
+        "status": "blocked",
+        "label": "自动注册被拦截",
+        "detail": "app.electronhub.ai 被 Vercel Security Checkpoint 拦截（HTTP 429 / browser verification blocked），且免费模型还要求绑定 Discord 验证，需人工在浏览器中完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash:free",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 5,
+        "maxConcurrent": 2,
+        "windows": [
+          {
+            "id": "weekly_usd",
+            "type": "usd",
+            "period": "weekly",
+            "limit": 0.25,
+            "note": "每周 $0.25 赠送额度（周日 21:00 UTC 重置、不累加）；免费模型另限每天 10 次 Neutrinos（看广告最多加到 200 次）。"
+          },
+          {
+            "id": "daily_requests",
+            "type": "requests",
+            "period": "daily",
+            "limit": 10,
+            "note": "每天 10 次 :free 模型请求。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lucidity",
+      "name": "Lucidity Composite",
+      "vendor": "Lucidity",
+      "region": "海外",
+      "homepage": "https://composite.lucidity.sh",
+      "registerUrl": "https://composite.lucidity.sh",
+      "keyUrl": "https://composite.lucidity.sh",
+      "docsUrl": "https://composite.lucidity.sh",
+      "baseUrl": "https://composite.lucidity.sh/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic",
+        "Gemini"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "免费额度已下线",
+      "quota": "每天有上限（按次计，全部 :free 免费模型合计，UTC 00:00 重置）—— 已于 2026-12-16 下线免费。",
+      "notes": "注册免费账号后在 Keys 页面创建 Key（只显示一次）；新账号需在 Account 页验证邮箱后才能使用免费模型。",
+      "source": "https://yangmaoswitch.github.io/website/p/lucidity-composite.html",
+      "builtin": true,
+      "priority": 40,
+      "free": false,
+      "registration": {
+        "status": "offline",
+        "label": "免费已下线",
+        "detail": "目录标注该供应商的 :free 免费额度已于 2026-12-16 下线，不再作为免费来源。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash:free",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": []
+      }
+    },
+    {
+      "id": "sensenova",
+      "name": "商汤日日新",
+      "vendor": "SenseNova",
+      "region": "国内",
+      "homepage": "https://www.sensenova.cn",
+      "registerUrl": "https://platform.sensenova.cn/login",
+      "keyUrl": "https://platform.sensenova.cn/console/keys",
+      "docsUrl": "https://platform.sensenova.cn/docs",
+      "baseUrl": "https://token.sensenova.cn/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "手机号"
+      ],
+      "quotaShort": "每周 1,200,000 积分",
+      "quota": "Token Plan 公测期免费档 0 元/月：每周 1,200,000 积分（滚动 5 小时上限 120,000 积分），不同模型按倍率扣积分。",
+      "notes": "注册后需完成手机号验证；按积分池计量。",
+      "source": "https://yangmaoswitch.github.io/website/p/sensenova.html",
+      "builtin": true,
+      "priority": 41,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "注册必须完成手机号验证，无法用临时邮箱自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "weekly_credits",
+            "type": "tokens",
+            "period": "weekly",
+            "limit": null,
+            "adaptive": true,
+            "note": "每周 1,200,000 积分（滚动 5 小时上限 120,000 积分），积分与 token 换算未公开：网关按上游 429 信号自动熔断。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tokenharbor",
+      "name": "Token Harbor",
+      "vendor": "Token Harbor",
+      "region": "海外",
+      "homepage": "https://tokenharbor.ai",
+      "registerUrl": "https://tokenharbor.ai/login?mode=signup",
+      "keyUrl": "https://tokenharbor.ai/dashboard/api-keys",
+      "docsUrl": "https://tokenharbor.ai/docs/api/rate-limits",
+      "baseUrl": "https://tokenharbor.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "每周免费额度（:free 模型）",
+      "quota": "全部 :free 模型合计每周免费额度（按标价折算，控制台显示 0–100% 进度）；免费账户每分钟 60 次、每小时 1,800 次；无需信用卡。",
+      "notes": "不对中国大陆、香港、澳门等地区开放（按出口 IP 判断）；开启免费模型后平台可保存并分析提示词与回复。",
+      "source": "https://yangmaoswitch.github.io/website/p/token-harbor.html",
+      "builtin": true,
+      "priority": 20,
+      "free": true,
+      "registration": {
+        "status": "blocked",
+        "label": "人机验证拦截",
+        "detail": "邮箱 + 密码 + 18 岁确认提交后，页面弹出 Cloudflare Turnstile「Verify you are human」勾选框，需要真人在浏览器中完成，未绕过。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash:free",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        },
+        {
+          "id": "mimo-v2.6-flash:free",
+          "canonical": "mimo-v2.6-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 60,
+        "maxConcurrent": 4,
+        "windows": [
+          {
+            "id": "weekly_usd",
+            "type": "usd",
+            "period": "weekly",
+            "limit": null,
+            "adaptive": true,
+            "note": "全部 :free 模型合计的滚动 7 天额度（金额未公开）：网关按上游 429 信号自动熔断，7 天后恢复。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vaaya",
+      "name": "Vaaya",
+      "vendor": "Vaaya",
+      "region": "海外",
+      "homepage": "https://vaaya.ai",
+      "registerUrl": "https://vaaya.ai/free-llm-api/key",
+      "keyUrl": "https://vaaya.ai/free-llm-api/key",
+      "docsUrl": "https://vaaya.ai/free-llm-api/key",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "GitHub 账号（注册满 90 天）"
+      ],
+      "quotaShort": "每天 200,000 Token",
+      "quota": "新用户活动：每天 200,000 Token，4 个免费模型按账号计，Asia/Kolkata 00:00 重置；需绑定注册满 90 天的 GitHub 账号（较新账号需一次性付 99 卢比或 1 美元解锁）。",
+      "notes": "免费模型不向中国大陆提供；每个 GitHub 账号一个免费 Key。",
+      "source": "https://yangmaoswitch.github.io/website/p/vaaya.html",
+      "builtin": true,
+      "priority": 42,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "领取免费 Key 必须绑定注册满 90 天的 GitHub 账号，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash:free",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "daily_tokens",
+            "type": "tokens",
+            "period": "daily",
+            "limit": 200000,
+            "note": "每天 200,000 Token（Asia/Kolkata 00:00 重置），4 个免费模型按账号计。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zro",
+      "name": "Zro (MoonMath.ai)",
+      "vendor": "MoonMath.ai",
+      "region": "海外",
+      "homepage": "https://zro.moonmath.ai",
+      "registerUrl": "https://zro.moonmath.ai/sign-up",
+      "keyUrl": "https://zro.moonmath.ai",
+      "docsUrl": "https://zro.moonmath.ai/docs/api",
+      "baseUrl": "https://zro.moonmath.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI Chat Completions",
+        "Anthropic Messages",
+        "OpenAI Responses"
+      ],
+      "requirements": [
+        "邮箱 / Google / GitHub"
+      ],
+      "quotaShort": "每日免费 DeepSeek V4.1 Flash（256K 上下文）",
+      "quota": "免费计划每天可免费使用 deepseek-v4.1-flash（256K 上下文，每日重置，官方未公布具体 token 数）。",
+      "notes": "OpenAI / Anthropic / Responses 三协议兼容；支持 reasoning_effort（none/low/high/max）、工具调用、SSE 流式、自动 prompt 缓存、x-zro-cache-ttl 控制缓存 TTL。自动路由模型 auto 会按启发式选择 deepseek-v4.1-flash/glm-5.3 并做会话亲和。实测：免费模型调用正常（cost 0），带 zro/ 前缀的别名与裸模型 ID 等价。",
+      "source": "用户提供密钥（文档 https://zro.moonmath.ai/docs/api）",
+      "builtin": true,
+      "priority": 5,
+      "free": true,
+      "thinkingMode": "reasoning_effort",
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "用户提供 API Key（2026-12-24 11:10）。实测通过 GET /v1/models（6 个模型：auto、deepseek-v4-flash-0731、deepseek-v4.1-flash 及 zro/ 前缀别名）、POST /v1/chat/completions（非流式/流式）、reasoning_effort none/high、Anthropic /v1/messages。账户当前只能访问免费模型 deepseek-v4.1-flash 与 deepseek-v4-flash-0731（后者被网关映射为 deepseek-v4-flash canonical），glm-5.3/ergo/abyss1 等返回 403 model_access_denied。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": 65536,
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "free": true,
+          "available": true,
+          "note": "Zro 免费计划模型；实测 cost 为 0。支持 text/image 输入（256K 上下文 on Free）、reasoning_effort none/low/high/max、默认 high；别名 zro/deepseek-v4.1-flash。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          }
+        },
+        {
+          "id": "deepseek-v4-flash-0731",
+          "canonical": "deepseek-v4-flash",
+          "name": "DeepSeek V4 Flash 0731",
+          "modality": "text",
+          "context": 262144,
+          "maxOutput": 65536,
+          "input": 0,
+          "output": 0,
+          "free": true,
+          "available": true,
+          "note": "Zro 提供的 DeepSeek V4 Flash 0731 模型；实测 cost 为 0，被映射为 canonical deepseek-v4-flash。"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 65536,
+          "input": 0.3,
+          "output": 1.1,
+          "cacheRead": 0.01,
+          "free": false,
+          "available": false,
+          "note": "付费模型；当前密钥账户返回 403 model_access_denied，不可用。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          }
+        },
+        {
+          "id": "glm-5.3",
+          "canonical": "glm-5.3",
+          "name": "GLM-5.3",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 131072,
+          "input": 1.4,
+          "output": 4.2,
+          "cacheRead": 0.3,
+          "free": false,
+          "available": false,
+          "note": "付费/受限模型；当前密钥账户返回 403 model_access_denied，不可用；reasoning 不能关闭。"
+        }
+      ],
+      "rules": {
+        "rpm": 1000,
+        "maxConcurrent": 10,
+        "windows": [
+          {
+            "id": "daily_free",
+            "type": "tokens",
+            "period": "daily",
+            "limit": null,
+            "adaptive": true,
+            "model": "deepseek-v4.1-flash",
+            "note": "免费计划每天可免费使用 deepseek-v4.1-flash（256K 上下文 on Free，token 数未公开）：网关按上游 429/402 信号自动熔断并在次日重置后恢复。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "aliyun-bailian",
+      "name": "阿里云百炼",
+      "vendor": "阿里云",
+      "region": "国内",
+      "homepage": "https://bailian.console.aliyun.com",
+      "registerUrl": "https://bailian.console.aliyun.com",
+      "keyUrl": "https://bailian.console.aliyun.com",
+      "docsUrl": "https://help.aliyun.com/zh/model-studio/new-free-quota",
+      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "大陆手机号",
+        "实名认证"
+      ],
+      "quotaShort": "每模型一次性 1M Token（90 天）",
+      "quota": "新用户活动：每个模型各送 1,000,000 Token，90 天有效；用完默认自动转付费，请先在控制台开启「免费额度用完即停」。",
+      "notes": "仅华北 2（北京）地域；deepseek-v4.1-flash 标价 $0.297 / $1.19 每百万 Token。",
+      "source": "https://yangmaoswitch.github.io/website/p/aliyun-bailian.html",
+      "builtin": true,
+      "priority": 43,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需阿里云账号 + 大陆手机号 + 实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "one_time_tokens",
+            "type": "tokens",
+            "period": "one_time",
+            "limit": 1000000,
+            "note": "每个模型一次性 1,000,000 Token（90 天有效）；用完默认自动转付费，请先在控制台开启「用完即停」。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "axforge",
+      "name": "AxForge",
+      "vendor": "AxForge",
+      "region": "海外",
+      "homepage": "https://axforge.ai",
+      "registerUrl": "https://console.axforge.ai/keys",
+      "keyUrl": "https://console.axforge.ai/keys",
+      "docsUrl": "https://axforge.ai/pricing/",
+      "baseUrl": "https://api.axforge.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "邮箱",
+        "信用卡（Stripe 验卡）"
+      ],
+      "quotaShort": "每月 3,000,000 Token（需验卡）",
+      "quota": "新账号每 30 天赠送 3,000,000 Token（10 个开放对话模型），需先在 Stripe 页面验卡解锁（不扣费，每张卡 12 个月只能解锁一次，预付卡不行）。",
+      "notes": "从未付费的免费账号同时只能跑 1 个请求，忙时返回 429；Key 绑定斯德哥尔摩与马拉加两个欧盟区域。",
+      "source": "https://yangmaoswitch.github.io/website/p/axforge.html",
+      "builtin": true,
+      "priority": 44,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需邮箱注册并在 Stripe 页面完成信用卡验卡才能解锁免费额度，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 60,
+        "maxConcurrent": 1,
+        "windows": [
+          {
+            "id": "monthly_tokens",
+            "type": "tokens",
+            "period": "monthly",
+            "limit": 3000000,
+            "note": "每 30 天 3,000,000 Token（需验卡解锁）；免费账号同时只能跑 1 个请求。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cloudbase",
+      "name": "腾讯云开发 CloudBase",
+      "vendor": "腾讯云",
+      "region": "国内",
+      "homepage": "https://cloudbase.net",
+      "registerUrl": "https://tcb.cloud.tencent.com/dev",
+      "keyUrl": "https://tcb.cloud.tencent.com/dev#/env/apikey",
+      "docsUrl": "https://docs.cloudbase.net/ai/ai-inspire-plan.md",
+      "baseUrl": "https://your-env-id.api.tcloudbasegateway.com/v1/ai/cloudbase",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "腾讯云账号",
+        "微信小程序账号"
+      ],
+      "quotaShort": "免费体验版已下线内置模型",
+      "quota": "免费体验版每月 3,000 资源点已不含内置模型调用（2026-12-07 下线）；小程序成长计划二期的个人版环境每月 40,000 资源点，可开通部分内置模型（需报名，180 天有效）。",
+      "notes": "Base URL 中的 your-env-id 需替换为自己的环境 ID；成长计划赠送的 Token 只能由小程序来源调用。",
+      "source": "https://yangmaoswitch.github.io/website/p/cloudbase.html",
+      "builtin": true,
+      "priority": 45,
+      "free": false,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需腾讯云账号 + 微信小程序账号并报名成长计划；免费体验版已不含内置模型调用。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "monthly_credits",
+            "type": "tokens",
+            "period": "monthly",
+            "limit": null,
+            "adaptive": true,
+            "note": "个人版每月 40,000 资源点（1000 点约 1 元，与其它云资源共用），换算未公开。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crusoe",
+      "name": "Crusoe Cloud",
+      "vendor": "Crusoe",
+      "region": "海外",
+      "homepage": "https://crusoe.ai",
+      "registerUrl": "https://console.crusoecloud.com/request-foundry",
+      "keyUrl": "https://console.crusoecloud.com/foundry/models",
+      "docsUrl": "https://docs.crusoe.ai/quickstart/getting-started-with-serverless-inference",
+      "baseUrl": "https://api.inference.crusoecloud.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "邮箱",
+        "企业认证",
+        "信用卡"
+      ],
+      "quotaShort": "一次性 $5 + 每分钟 50 万 Token",
+      "quota": "一次性 $5 免费额度（Serverless Inference / Fine-Tuning）；未添加支付方式的组织每个项目每个模型每分钟 500,000 Token、30 次请求。",
+      "notes": "注册表单要求公司名称，托管推理需绑定有效的非预付信用卡。",
+      "source": "https://yangmaoswitch.github.io/website/p/crusoe.html",
+      "builtin": true,
+      "priority": 46,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需企业信息认证并绑定非预付信用卡，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 30,
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": 5,
+            "note": "一次性 $5 免费额度（Serverless Inference / Fine-Tuning）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks AI",
+      "vendor": "Fireworks AI",
+      "region": "海外",
+      "homepage": "https://fireworks.ai",
+      "registerUrl": "https://app.fireworks.ai/signup",
+      "keyUrl": "https://app.fireworks.ai/settings/users/api-keys",
+      "docsUrl": "https://docs.fireworks.ai/faq-new/billing-pricing/what-happens-when-i-finish-my-1-dollar-credit",
+      "baseUrl": "https://api.fireworks.ai/inference/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱 / Google / GitHub / LinkedIn"
+      ],
+      "quotaShort": "新账号一次性 $1",
+      "quota": "新账号起步额度 $1；用完后未绑定支付方式的账号会被暂停；未绑卡或无余额时每分钟 10 次请求。",
+      "notes": "deepseek-v4p1-flash 有 spot / flex / ultrafast 等多种路由，spot 最便宜（$0.15 / $0.6）。",
+      "source": "https://yangmaoswitch.github.io/website/p/fireworks.html",
+      "builtin": true,
+      "priority": 47,
+      "free": true,
+      "registration": {
+        "status": "untested",
+        "label": "待完成",
+        "detail": "注册为分步表单（邮箱 → Next → 设置密码），自动化只进行到第一步，未收到验证邮件；可人工在浏览器中补齐。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "accounts/fireworks/routers/deepseek-v4p1-flash-spot",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 10,
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": 1,
+            "note": "新账号一次性 $1 起步额度；用完后未绑卡账号会被暂停。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hackrouter",
+      "name": "Hackrouter",
+      "vendor": "Hackrouter",
+      "region": "海外",
+      "homepage": "https://hackrouter.ai",
+      "registerUrl": "https://hackrouter.ai/sign-in",
+      "keyUrl": "https://hackrouter.ai/console",
+      "docsUrl": "https://hackrouter.ai/docs.md",
+      "baseUrl": "https://api.hackrouter.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "一次性 $0.03–$1（每邮箱一次）",
+      "quota": "新账号每个邮箱一次性赠送 $0.03（官网正文又写 $1.00），之后需银行卡预充值 $5–$500；零充值档限速每分钟 60 次请求。",
+      "notes": "条款写明不向中国大陆提供服务；7 个模型（DeepSeek / Kimi / GLM / Qwen，含 uncensored 变体）。",
+      "source": "https://yangmaoswitch.github.io/website/p/hackrouter.html",
+      "builtin": true,
+      "priority": 48,
+      "free": true,
+      "registration": {
+        "status": "blocked",
+        "label": "人机验证拦截",
+        "detail": "登录页（「Email me a code」邮箱验证码注册）提交需要 Cloudflare Turnstile token，自动化环境中 token 始终为空，需真人在浏览器中完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 60,
+        "maxConcurrent": 20,
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": 0.03,
+            "note": "每个邮箱一次性 $0.03（官网正文又写 $1.00）；之后需预充值。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning AI",
+      "vendor": "Lightning AI",
+      "region": "海外",
+      "homepage": "https://lightning.ai",
+      "registerUrl": "https://lightning.ai/sign-up",
+      "keyUrl": "https://lightning.ai",
+      "docsUrl": "https://lightning.ai/docs/platform/overview/faq/billing",
+      "baseUrl": "https://lightning.ai/api/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱",
+        "手机号（不接受虚拟号）"
+      ],
+      "quotaShort": "一次性赠送额度（资格由官方决定）",
+      "quota": "符合条件的免费计划用户可获得赠送额度（用于推理/算力/存储，金额未公布）；免费计划 Model APIs 限每分钟 15 次请求、120,000 token。",
+      "notes": "需验证手机号，部分用户可能还需验证银行卡；每人只能有 1 个账号获得赠送额度。",
+      "source": "https://yangmaoswitch.github.io/website/p/lightning-ai.html",
+      "builtin": true,
+      "priority": 49,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "注册后需验证手机号（不接受虚拟号码），无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 15,
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": null,
+            "adaptive": true,
+            "note": "一次性赠送额度（金额与资格由官方决定）；免费计划每分钟 15 次请求、120,000 token。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "moark",
+      "name": "模力方舟",
+      "vendor": "Moark (原 Gitee AI)",
+      "region": "国内",
+      "homepage": "https://moark.com",
+      "registerUrl": "https://moark.com",
+      "keyUrl": "https://moark.com/dashboard/tokens",
+      "docsUrl": "https://moark.com/docs/getting-started",
+      "baseUrl": "https://api.moark.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "Gitee 账号",
+        "实名认证"
+      ],
+      "quotaShort": "每天 100 次（免费体验令牌）",
+      "quota": "每个账号每天可免费调用所有模型共 100 次，使用系统默认的免费体验访问令牌，不产生扣费。",
+      "notes": "使用 Gitee 账号登录；服务条款要求完成真实身份核验；免费体验令牌不可编辑或删除，官方提示勿用于生产环境。",
+      "source": "https://yangmaoswitch.github.io/website/p/moark.html",
+      "builtin": true,
+      "priority": 50,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需 Gitee 账号登录并完成实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "daily_requests",
+            "type": "requests",
+            "period": "daily",
+            "limit": 100,
+            "note": "每天所有模型合计 100 次免费调用（系统默认免费体验令牌）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modelscope",
+      "name": "魔搭社区",
+      "vendor": "ModelScope",
+      "region": "国内",
+      "homepage": "https://modelscope.cn",
+      "registerUrl": "https://modelscope.cn",
+      "keyUrl": "https://modelscope.cn/my/myaccesstoken",
+      "docsUrl": "https://www.modelscope.cn/docs/magicube/intro.md",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "手机号",
+        "阿里云账号",
+        "实名认证"
+      ],
+      "quotaShort": "每天 200 魔粒",
+      "quota": "每天登录送 200 积分（魔粒，当日有效；绑定阿里云每天再送 50）；首次完善资料另送 150 魔粒（90 天有效）；每次调用扣 0.5/1/2 魔粒。",
+      "notes": "需绑定阿里云账号并实名；模型名形如 deepseek-ai/DeepSeek-V4.1-Flash。",
+      "source": "https://yangmaoswitch.github.io/website/p/modelscope.html",
+      "builtin": true,
+      "priority": 51,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需手机号注册并绑定阿里云账号完成实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "daily_credits",
+            "type": "tokens",
+            "period": "daily",
+            "limit": null,
+            "adaptive": true,
+            "note": "每天 200 魔粒（每次调用扣 0.5/1/2 魔粒）：网关按上游 429 信号自动熔断。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "novita",
+      "name": "Novita AI",
+      "vendor": "Novita AI",
+      "region": "海外",
+      "homepage": "https://novita.ai",
+      "registerUrl": "https://novita.ai/user/register",
+      "keyUrl": "https://novita.ai/settings/key-management",
+      "docsUrl": "https://docs.novita.ai/guides/faq",
+      "baseUrl": "https://api.novita.ai/openai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱 / Google / GitHub"
+      ],
+      "quotaShort": "注册代金券 + 绑卡 $1 + 邀请 $10",
+      "quota": "新注册账号发放代金券（金额未公布）；绑定银行卡可领 $1 模型 API 代金券；通过邀请链接注册双方各得 $10 LLM API 额度。",
+      "notes": "检测到可疑注册（同设备多账号等）会收回注册代金券；部分模型可能要求身份验证。",
+      "source": "https://yangmaoswitch.github.io/website/p/novita.html",
+      "builtin": true,
+      "priority": 52,
+      "free": true,
+      "registration": {
+        "status": "blocked",
+        "label": "人机验证拦截",
+        "detail": "注册/登录页（novita.ai/user/login）含 Cloudflare Turnstile 组件（页面存在隐藏 cf-turnstile-response 字段），需真人在浏览器中完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": null,
+            "adaptive": true,
+            "note": "注册代金券（金额未公布）+ 绑卡 $1 代金券 + 邀请 $10。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppio",
+      "name": "PPIO 派欧云",
+      "vendor": "PPIO",
+      "region": "国内",
+      "homepage": "https://ppio.com",
+      "registerUrl": "https://ppio.com/user/register",
+      "keyUrl": "https://ppio.com/settings/key-management",
+      "docsUrl": "https://ppio.com/docs/support/identity-verification.md",
+      "baseUrl": "https://api.ppio.com/openai",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "大陆手机号",
+        "实名认证"
+      ],
+      "quotaShort": "受邀注册一次性 ¥5（部分渠道 ¥50）",
+      "quota": "新用户受邀注册可得 ¥5 免费额度；通过官方教程专属链接注册可得 ¥50 代金券；未实名账号 API 限速每分钟 1 次且不能充值。",
+      "notes": "实际使用需完成实名认证；余额耗尽时请求返回 403。",
+      "source": "https://yangmaoswitch.github.io/website/p/ppio.html",
+      "builtin": true,
+      "priority": 53,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "支持大陆手机号 / 微信扫码注册，且需实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "rpm": 1,
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": 0.7,
+            "note": "受邀注册一次性 ¥5 额度（约 $0.7，部分渠道 ¥50）；未实名账号限速 1 次/分钟。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "regolo",
+      "name": "Regolo.ai",
+      "vendor": "Seeweb",
+      "region": "海外",
+      "homepage": "https://regolo.ai",
+      "registerUrl": "https://regolo.ai/signup",
+      "keyUrl": "https://dashboard.regolo.ai/",
+      "docsUrl": "https://regolo.ai/pricing/",
+      "baseUrl": "https://api.regolo.ai/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "邮箱"
+      ],
+      "quotaShort": "30 天试用，每天 1,000,000 Token",
+      "quota": "新用户 30 天免费试用期内每天 1,000,000 Token（全部 Core 对话模型，按模型倍率折算）；试用结束后需订阅或按量付费（PayPal）。",
+      "notes": "邮箱注册并验证后在控制台 Virtual Keys 页面创建 API Key；30 天免费订阅每个用户只能享受一次。",
+      "source": "https://yangmaoswitch.github.io/website/p/regolo.html",
+      "builtin": true,
+      "priority": 22,
+      "free": true,
+      "registration": {
+        "status": "error",
+        "label": "注册入口故障",
+        "detail": "regolo.ai/signup 跳转到 Keycloak（sso.regolo.ai）的 registrations 端点，两次实测均返回 HTTP 500（服务端错误页），暂时无法通过任何方式注册。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "daily_tokens",
+            "type": "tokens",
+            "period": "daily",
+            "limit": 1000000,
+            "note": "30 天试用期内每天 1,000,000 Token（按模型倍率折算）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "siliconflow",
+      "name": "硅基流动",
+      "vendor": "SiliconFlow",
+      "region": "国内",
+      "homepage": "https://siliconflow.cn",
+      "registerUrl": "https://cloud.siliconflow.cn",
+      "keyUrl": "https://cloud.siliconflow.cn/account/ak",
+      "docsUrl": "https://www.siliconflow.cn/pricing",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "大陆手机号",
+        "实名认证"
+      ],
+      "quotaShort": "实名一次性 ¥16 代金券（180 天）",
+      "quota": "实名认证送 16 元代金券（180 天有效，活动至 2026-12-31）；部分模型长期免费（按模型限速）；邀请好友实名双方各得 16 元。",
+      "notes": "自 2026-05-15 起未完成实名认证的账户无法使用平台功能（含免费模型）；免费额度用完会自动转付费，需开启用完即停。",
+      "source": "https://yangmaoswitch.github.io/website/p/siliconflow.html",
+      "builtin": true,
+      "priority": 54,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需大陆手机号 + 实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "one_time_usd",
+            "type": "usd",
+            "period": "one_time",
+            "limit": 2.2,
+            "note": "实名一次性 ¥16 代金券（约 $2.2，180 天有效）；另有部分模型长期免费（按模型限速）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tencent-tokenhub",
+      "name": "腾讯云 TokenHub",
+      "vendor": "腾讯云",
+      "region": "国内",
+      "homepage": "https://cloud.tencent.com/product/tokenhub",
+      "registerUrl": "https://console.cloud.tencent.com/tokenhub/models",
+      "keyUrl": "https://console.cloud.tencent.com/tokenhub/apikey",
+      "docsUrl": "https://cloud.tencent.com/document/product/1823/130053",
+      "baseUrl": "https://tokenhub.tencentmaas.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "requirements": [
+        "大陆手机号",
+        "实名认证"
+      ],
+      "quotaShort": "每模型一次性 1M Token（365 天）",
+      "quota": "新用户每个语言模型和多模态理解模型各送 1,000,000 Token，365 天有效，未开启后付费时用完即停；本期领取活动截至 2026-12-31。",
+      "notes": "需注册腾讯云并完成实名认证；deepseek-v4.1-flash-economy 标价 $0.12 / $0.479 每百万 Token。",
+      "source": "https://yangmaoswitch.github.io/website/p/tencent-tokenhub.html",
+      "builtin": true,
+      "priority": 55,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需腾讯云账号 + 大陆手机号 + 实名认证，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-economy",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "one_time_tokens",
+            "type": "tokens",
+            "period": "one_time",
+            "limit": 1000000,
+            "note": "每个模型一次性 1,000,000 Token（365 天有效，未开启后付费时用完即停）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tencent-tokenhub-global",
+      "name": "腾讯云 TokenHub 国际站",
+      "vendor": "Tencent Cloud",
+      "region": "海外",
+      "homepage": "https://www.tencentcloud.com/products/tokenhub",
+      "registerUrl": "https://www.tencentcloud.com/account/register",
+      "keyUrl": "https://console.tencentcloud.com/tokenhub/apikey",
+      "docsUrl": "https://www.tencentcloud.com/document/product/1300/80423",
+      "baseUrl": "https://tokenhub-intl.tencentcloudmaas.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "requirements": [
+        "邮箱",
+        "手机号",
+        "信用卡",
+        "实名认证"
+      ],
+      "quotaShort": "一次性 1M Token（90 天，需冻结余额）",
+      "quota": "首次开通 TokenHub 的主账号每个模型可领 1,000,000 Token（90 天有效）；每领一个模型需冻结 $10（混元 $30）账户余额，余额不足领取失败；活动截至 2026-12-31。",
+      "notes": "需验证手机号、绑定银行卡（预授权 $1）并完成身份认证；与中国站是独立站点。",
+      "source": "https://yangmaoswitch.github.io/website/p/tencent-tokenhub-global.html",
+      "builtin": true,
+      "priority": 56,
+      "free": true,
+      "registration": {
+        "status": "manual",
+        "label": "需人工注册",
+        "detail": "需手机号验证、绑卡预授权并冻结账户余额，无法自动完成。",
+        "checkedAt": "2026-12-24"
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "canonical": "deepseek-v4.1-flash",
+          "free": true,
+          "available": true
+        }
+      ],
+      "rules": {
+        "windows": [
+          {
+            "id": "one_time_tokens",
+            "type": "tokens",
+            "period": "one_time",
+            "limit": 1000000,
+            "note": "每个模型一次性 1,000,000 Token（90 天有效，领取需冻结 $10/$30 余额）。"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceNote": "羊毛switch 目录（21 家免费）+ 用户提供的 Inferaft、AMD Radeon Cloud 密钥"
+}
