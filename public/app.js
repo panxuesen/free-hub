@@ -148,10 +148,6 @@ function renderChatView(view, params) {
     </aside>
     <section class="chat-main">
       <div class="chat-toolbar">
-        <div style="position:relative">
-          <button class="model-btn" id="model-btn"></button>
-          <div class="model-menu" id="model-menu" style="display:none"></div>
-        </div>
         <div class="row" style="gap:6px">
           <button class="opt-pill" id="btn-system" title="设置系统提示词">${icon('sliders', 13)} 系统提示词</button>
           <button class="opt-pill" id="btn-clear" title="清空当前对话消息">${icon('trash', 13)} 清空</button>
@@ -163,6 +159,10 @@ function renderChatView(view, params) {
           <textarea id="chat-input" rows="1" placeholder="给 DeepSeek V4.1 Flash 发消息…（Enter 发送，Shift+Enter 换行）"></textarea>
           <div class="composer-bar">
             <div class="composer-opts">
+              <div class="composer-model" id="composer-model">
+                <button class="model-btn" id="model-btn"></button>
+                <div class="model-menu model-menu-up" id="model-menu" style="display:none"></div>
+              </div>
               <select class="opt-pill" id="opt-thinking" aria-label="思考档位">${effortOptions.map(([id, name]) => `<option value="${id}">思考：${name}</option>`).join('')}</select>
               <button class="opt-pill" id="opt-temp" title="采样温度"></button>
               <button class="opt-pill" id="opt-max" title="最大输出 tokens（含思考）"></button>
@@ -184,7 +184,8 @@ function renderChatView(view, params) {
   // ---- 模型选择 ----
   const paintModelBtn = () => {
     const d = modelDisplay();
-    els.modelBtn.innerHTML = `<span class="stat-icon" style="width:26px;height:26px;border-radius:8px">${icon('sparkles', 14)}</span><span style="text-align:left;min-width:0"><span style="display:block;line-height:1.2">${esc(d.name)}</span><span class="mb-sub">${esc(d.sub)}</span></span><span style="color:var(--text-3);margin-left:4px">${icon('chevronDown', 14)}</span>`;
+    els.modelBtn.innerHTML = `<span class="stat-icon" style="width:26px;height:26px;border-radius:8px">${icon('sparkles', 14)}</span><span style="text-align:left;min-width:0"><span style="display:block;line-height:1.2">${esc(d.name)}</span><span class="mb-sub">${esc(d.sub)}</span></span><span style="color:var(--text-3);margin-left:2px">${icon('chevronDown', 12)}</span>`;
+    els.modelBtn.title = d.sub ? `${d.name} · ${d.sub}` : d.name;
   };
   const paintModelMenu = async () => {
     try { state.modelsCache = await apiGet('/api/models'); } catch { toast('加载模型列表失败', 'err'); }

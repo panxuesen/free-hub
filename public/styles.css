@@ -281,6 +281,7 @@ label.field .help { font-size: 11.5px; color: var(--text-3); margin-top: 5px; }
 .settings-grid > .card { display: flex; flex-direction: column; }
 .settings-grid > .card > .card-b { flex: 1; display: flex; flex-direction: column; }
 .settings-grid > .card > .card-b > :last-child { margin-top: auto; }
+.settings-grid > .card > .card-b > button:last-child { align-self: flex-start; }
 .docs-grid-top > .card { display: flex; flex-direction: column; }
 .docs-grid-top > .card > .card-b { flex: 1; display: flex; flex-direction: column; }
 .docs-grid-top .docs-note { margin-top: auto; padding-top: 12px; }
@@ -320,7 +321,12 @@ label.field .help { font-size: 11.5px; color: var(--text-3); margin-top: 5px; }
 .model-btn { display: inline-flex; align-items: center; gap: 9px; background: var(--panel-2); border: 1px solid var(--line); padding: 7px 12px; border-radius: 11px; cursor: pointer; color: var(--text); font-size: 13px; font-weight: 600; transition: .15s; max-width: 420px; }
 .model-btn:hover { border-color: #2d3f5c; background: var(--panel-3); }
 .model-btn .mb-sub { font-size: 11px; color: var(--text-3); font-weight: 500; }
+.composer-model { position: relative; display: inline-flex; }
+.composer-model .model-btn { padding: 4px 9px; border-radius: 999px; gap: 7px; font-size: 12px; max-width: 300px; background: rgba(148, 163, 184, .06); border-color: var(--line); }
+.composer-model .model-btn .stat-icon { width: 18px !important; height: 18px !important; border-radius: 6px !important; }
+.composer-model .model-btn .mb-sub { display: none; }
 .model-menu { position: absolute; top: calc(100% + 8px); left: 0; width: 380px; max-height: 460px; overflow-y: auto; background: #0d1522; border: 1px solid #263750; border-radius: 14px; box-shadow: var(--shadow); padding: 6px; z-index: 50; }
+.model-menu.model-menu-up { top: auto; bottom: calc(100% + 8px); }
 .model-menu .mm-label { font-size: 11px; color: var(--text-3); padding: 8px 10px 4px; letter-spacing: .04em; }
 .model-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; cursor: pointer; border: 1px solid transparent; }
 .model-opt:hover { background: rgba(148, 163, 184, .07); }
@@ -457,3 +463,11 @@ select.opt-pill option { background: #0f1725; color: var(--text); }
   .chat-hero h2 { font-size: 24px; }
   .hero-banner { flex-direction: column; }
 }
+
+/* ---------- 接入文档：模型 id 列表 / AI 复制 ---------- */
+.ai-copy-btn { width: 100%; justify-content: center; padding: 9px 14px; font-size: 13px; }
+.ai-prompt-preview pre { max-height: 220px; overflow: auto; font-size: 11.5px; line-height: 1.6; }
+.model-group-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.model-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.model-chip { font-family: var(--mono); font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: rgba(148, 163, 184, .07); border: 1px solid var(--line); color: #cbd5e1; cursor: pointer; transition: .15s; }
+.model-chip:hover { border-color: rgba(129, 140, 248, .5); color: #fff; background: rgba(99, 102, 241, .14); }

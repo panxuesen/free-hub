@@ -1,7 +1,7 @@
 // HTTP API：OpenAI 兼容网关 (/v1/*) + 管理接口 (/api/*)
 import crypto from 'crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+import { sendText } from './static.mjs';
+export { sendText, serveStatic } from './static.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { CONFIG } from './config.mjs';
 import {
@@ -19,12 +19,6 @@ import {
 } from './usage.mjs';
 
 // ---------------- 基础工具 ----------------
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
-};
-
 export function sendJson(res, status, obj, headers = {}) {
   if (res.headersSent) { try { res.end(); } catch {} return; }
   const body = JSON.stringify(obj);
@@ -35,11 +29,6 @@ export function sendJson(res, status, obj, headers = {}) {
     ...headers,
   });
   res.end(body);
-}
-
-export function sendText(res, status, text, headers = {}) {
-  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...headers });
-  res.end(text);
 }
 
 async function readBody(req, limit = 20 * 1024 * 1024) {
@@ -820,26 +809,3 @@ export async function handleApi(req, res, url) {
   }
 }
 
-export function serveStatic(req, res, url, publicDir) {
-  let p = decodeURIComponent(url.pathname);
-  if (p === '/' || p === '') p = '/index.html';
-  const file = path.join(publicDir, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
-  if (!file.startsWith(publicDir)) return sendText(res, 403, 'Forbidden');
-  fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) {
-      // SPA 回退
-      const idx = path.join(publicDir, 'index.html');
-      return fs.readFile(idx, (e2, buf) => {
-        if (e2) return sendText(res, 404, 'Not Found');
-        res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
-        res.end(buf);
-      });
-    }
-    const ext = path.extname(file).toLowerCase();
-    fs.readFile(file, (e2, buf) => {
-      if (e2) return sendText(res, 500, 'Read Error');
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-      res.end(buf);
-    });
-  });
-}

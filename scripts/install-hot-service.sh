@@ -15,6 +15,7 @@ if ! launchctl print "$domain/$label" >/dev/null 2>&1 &&
   echo '8790 已有监听，请先停止旧网关进程。' >&2
   exit 1
 fi
+install -m 600 "$project/server/static.mjs" "$state/static.mjs"
 install -m 600 "$project/scripts/hot-service.mjs" "$state/hot-service.mjs"
 python3 - "$plist" "$label" "$node" "$project" "$state" <<'PY'
 import os, plistlib, sys

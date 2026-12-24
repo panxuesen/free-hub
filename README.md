@@ -25,7 +25,7 @@ cd ~/Desktop/my-projects/llm-aggregator
 bash scripts/install-hot-service.sh
 ```
 
-登录 macOS 后，LaunchAgent `com.freehub.aggregator` 自动启动并守护网关，入口固定为 `http://127.0.0.1:8790`。退出 WorkBuddy、终端或编辑器后，服务继续运行。修改 `server/`、`public/`、`.env` 或 `data/catalog.json` 会触发更新。新版本先在独立进程检查健康、模型列表和首页，通过后等待现有请求结束再切换。验证失败时继续使用最近成功的版本，更新记录在 `~/Library/Application Support/FreeHub/service.log`。运行时凭证和用量账本继续写入项目的 `data/`。
+登录 macOS 后，LaunchAgent `com.freehub.aggregator` 自动启动并守护网关，入口固定为 `http://127.0.0.1:8790`。退出 WorkBuddy、终端或编辑器后，服务继续运行。修改 `public/` 后校验并独立发布静态资源，通常约 1–2 秒，从原入口刷新页面即可看到，无需等待模型请求结束。修改 `server/`、`.env`、`data/catalog.json` 或 `package.json` 时先独立验证新后端，再暂存新请求、等待旧请求结束后切换，避免持续请求让部署一直排不上。访问 `/api/health` 可查看当前 `release`、`backend` 及 `updating`。验证失败时继续使用最近成功的版本，更新记录在 `~/Library/Application Support/FreeHub/service.log`。运行时凭证和用量账本继续写入项目的 `data/`。
 
 `npm start` 可独立启动网关，`npm run dev` 用于前台开发。常驻模式运行时直接访问原入口。修改常驻脚本后重新执行安装命令以更新 LaunchAgent 使用的副本。
 

@@ -743,10 +743,31 @@ export async function logs(ctx) {
 
 // ============================== 接入文档 ==============================
 export async function docs(ctx) {
-  const [ov, k] = await Promise.all([apiGet('/api/overview'), apiGet('/api/keys/default')]);
+  const [ov, k, mres] = await Promise.all([apiGet('/api/overview'), apiGet('/api/keys/default'), apiGet('/api/models')]);
   const base = ov.app.baseUrl;
   const key = k.key || 'sk-hub-…';
   const b = base.replace(/\/v1$/, '');
+  const allModels = mres.models || [];
+  const textModels = allModels.filter((m) => m.modality !== 'image' && m.modality !== 'embedding' && m.modality !== 'decision');
+  const freeModels = textModels.filter((m) => m.free);
+  const paidModels = textModels.filter((m) => !m.free);
+  const otherModels = allModels.filter((m) => !textModels.includes(m));
+  const modelChips = (list) => list.map((m) => `<button class="model-chip" data-copy-model="${esc(m.canonical)}" title="点击复制模型 id：${esc(m.name || m.canonical)}">${esc(m.canonical)}</button>`).join('');
+  const defaultModel = freeModels[0]?.canonical || 'deepseek-v4.1-flash';
+  const aiPrompt = `你正在接入本机的 FreeHub 聚合网关（OpenAI 兼容，可自动路由多供应商并回退）。请按以下信息配置：
+
+接口地址（Base URL）：${base}
+网关密钥（API Key）：${key}
+推荐模型 id：${defaultModel}（日常默认，免费）；或 auto（自动路由，推荐用于对话类客户端）
+可用模型：
+- 免费：${freeModels.map((m) => m.canonical).join('、') || '无'}
+- 付费（需上游订阅或充值）：${paidModels.map((m) => m.canonical).join('、') || '无'}
+思考档位（reasoning_effort 字段）：auto（默认） / none（关闭） / minimal / low / medium / high / xhigh / max，实际生效值见响应头 X-Hub-Reasoning-Applied
+接口：
+- GET ${base}/models —— 列出模型
+- POST ${base}/chat/completions —— OpenAI 兼容对话（Authorization: Bearer ${key}）
+- POST ${base}/messages —— Anthropic Messages 兼容（x-api-key: ${key}）
+流式输出：请求体传 stream: true 返回 SSE。请帮我把以上配置写进当前客户端/代码，并给出最小可运行的调用示例。`;
   const samples = {
     curl: `curl ${base}/chat/completions \\
   -H "Authorization: Bearer ${key}" \\
@@ -879,16 +900,34 @@ Key:           ${key}`,
         </tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-h"><h3>${icon('book', 16)} 上游：Inferaft</h3><a class="small" href="https://inferaft.com/docs" target="_blank" rel="noopener">官方文档 ↗</a></div>
+      <div class="card-h"><h3>${icon('sparkles', 16)} 一键复制给 AI 接入</h3><span class="hint">交给 Claude Code / Cursor / ChatGPT 等 AI 自动配置</span></div>
       <div class="card-b">
-        <div class="small" style="line-height:1.9;color:var(--text-2)">
-          <div><b style="color:#fff">当前密钥档位</b>：免费档（无订阅、无余额）→ 仅 <code class="mono">deepseek-v4.1-flash</code> 可用，每天免费 5,000,000 tokens；其余 10 个文本模型与 1 个图像模型返回 402。</div>
-          <div><b style="color:#fff">原生协议</b>：<code class="mono">POST https://inferaft.com/v1/chat/completions</code>、<code class="mono">POST /v1/messages</code>（Anthropic）、<code class="mono">POST /v1/responses</code>（Responses）。Claude Code 可直连 <code class="mono">https://inferaft.com</code>（不带 /v1），模型名加 <code class="mono">custom/</code> 前缀，例如 <code class="mono">custom/deepseek-v4.1-flash</code>。</div>
-          <div><b style="color:#fff">官方限制</b>：10 个并发（含排队）、每分钟最多 1,200 次启动；请求最多排队 45 秒、总时限 15 分钟；请求体上限 20MB。</div>
-          <div><b style="color:#fff">推理</b>：在网关传 <code class="mono">reasoning_effort: "none"</code> 关闭；其余显式档位开启 Inferaft 的思考开关。思考 token 计入输出。</div>
-          <div><b style="color:#fff">隐私</b>：Inferaft 不存储 prompt 与 completion 正文；控制台仅记录状态、模型、时间、token 数、排队与耗时。</div>
-        </div>
+        <div class="small muted" style="line-height:1.75;margin-bottom:12px">复制一段包含接口地址、网关密钥、可用模型、思考档位与调用方式（含协议、端点、错误提示）的完整说明，粘贴给任意 AI 编码助手即可自动完成接入。</div>
+        <button class="btn btn-primary ai-copy-btn" id="copy-ai">${icon('copy', 15)} 一键复制给 AI 接入</button>
+        <details class="ai-prompt-preview mt-12">
+          <summary class="small muted" style="cursor:pointer">查看将复制的内容</summary>
+          <pre class="code mt-8" style="white-space:pre-wrap;word-break:break-word">${esc(aiPrompt)}</pre>
+        </details>
       </div>
+    </div>
+  </div>
+
+  <div class="card mt-16">
+    <div class="card-h"><h3>${icon('box', 16)} 可用模型 id</h3><span class="hint">共 ${allModels.length} 个 · 点击 id 可复制</span></div>
+    <div class="card-b">
+      <div class="model-group">
+        <div class="model-group-h"><span class="badge badge-free">免费</span><span class="small muted">${freeModels.length} 个文本模型 · 当前网关可直接使用</span></div>
+        <div class="model-chip-list">${modelChips(freeModels) || '<span class="small muted">暂无</span>'}</div>
+      </div>
+      <div class="model-group mt-12">
+        <div class="model-group-h"><span class="badge badge-slate">付费</span><span class="small muted">${paidModels.length} 个文本模型 · 需上游订阅或充值后可用</span></div>
+        <div class="model-chip-list">${modelChips(paidModels) || '<span class="small muted">暂无</span>'}</div>
+      </div>
+      ${otherModels.length ? `<div class="model-group mt-12">
+        <div class="model-group-h"><span class="badge badge-slate">其他</span><span class="small muted">${otherModels.length} 个 · 图像 / 向量 / 决策路由</span></div>
+        <div class="model-chip-list">${modelChips(otherModels)}</div>
+      </div>` : ''}
+      <div class="small muted mt-12" style="line-height:1.7">括号外为统一模型 id（canonical）；<code class="mono">auto</code> 为自动路由，按供应商优先级与额度自动选择与回退。完整清单也可随时请求 <code class="mono">GET ${esc(base)}/models</code> 获取。</div>
     </div>
   </div>`;
 
@@ -907,6 +946,15 @@ Key:           ${key}`,
       let shown = true;
       const render = () => { keyEl.textContent = shown ? keyEl.dataset.key : keyEl.dataset.key.replace(/^(sk-hub-.{4}).*(.{4})$/, '$1••••••••••••$2'); toggle.innerHTML = shown ? icon('eyeOff', 14) : icon('eye', 14); };
       toggle.onclick = () => { shown = !shown; render(); };
+      view.querySelector('#copy-ai')?.addEventListener('click', (e) => {
+        copyText(aiPrompt, '已复制 AI 接入配置，粘贴给 AI 即可完成接入');
+        const btn = e.currentTarget; const old = btn.innerHTML;
+        btn.innerHTML = `${icon('check', 15)} 已复制`;
+        setTimeout(() => { btn.innerHTML = old; }, 1600);
+      });
+      view.querySelectorAll('[data-copy-model]').forEach((c) => {
+        c.onclick = () => copyText(c.dataset.copyModel, `已复制模型 id：${c.dataset.copyModel}`);
+      });
     },
   };
 }
