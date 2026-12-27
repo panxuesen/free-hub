@@ -42,17 +42,20 @@ function windowLabel(w) {
 }
 
 // ---------- 供应商可用性评估（额度 + 熔断） ----------
-export function evaluateProvider(provider, now = Date.now()) {
+export function evaluateProvider(provider, now = Date.now(), model = null) {
   const rt = getRuntime();
   const circuits = (rt.routing && rt.routing.circuits) || {};
   const exhausted = (rt.routing && rt.routing.exhausted) || {};
   const snap = (rt.quotaSnapshot && rt.quotaSnapshot[provider.id]) || null;
   const reasons = [];
+  const freshUsd = snap?.resetAt > now && Number.isFinite(snap.remainingUsd);
+  const freshRpm = Date.parse(snap?.updatedAt) > now - 60000 && snap.rpmLimit > 0;
 
-  const windows = providerWindows(provider).map((w) => {
+  const windows = providerWindows(provider).filter((w) => !model || !w.model || [model.id, model.canonical, ...(model.aliases || [])].includes(w.model) || (provider.models || []).some((m) => m.id === w.model && m.canonical === model.canonical)).map((w) => {
     const limit = w.limit == null ? null : Number(w.limit);
-    const used = usageInWindow(provider.id, w);
-    const hint = w.type === 'usd' && snap && snap.resetAt ? snap.resetAt : null;
+    const canonical = (provider.models || []).find((m) => m.id === w.model || m.aliases?.includes(w.model))?.canonical;
+    const used = usageInWindow(provider.id, canonical ? { ...w, model: canonical } : w);
+    const hint = w.type === 'usd' && snap?.resetAt > now ? snap.resetAt : null;
     const resetAt = windowResetAt(w.period, now, hint);
     const ok = limit == null || used < limit;
     return {
@@ -72,6 +75,10 @@ export function evaluateProvider(provider, now = Date.now()) {
     reasons.push(`免费额度已用完（${windowLabel(badWin)}，已用 ${badWin.type === 'usd' ? '$' + Number(badWin.used).toFixed(4) : Math.round(badWin.used)}${resetTxt}）`);
   }
 
+  if (freshUsd && snap.remainingUsd <= 0) {
+    status = 'exhausted';
+    reasons.push('上游返回的今日剩余额度为零');
+  }
   const ex = exhausted[provider.id];
   if (ex && ex.until > now) {
     status = 'exhausted';
@@ -95,14 +102,15 @@ export function evaluateProvider(provider, now = Date.now()) {
     windows,
     circuit: c,
     adaptiveExhausted: ex && ex.until > now ? ex : null,
-    rpm: rules.rpm || provider.rpm || null,
+    usdPressure: freshUsd && snap.dailyLimitUsd > 0 ? Math.max(0, 1 - snap.remainingUsd / snap.dailyLimitUsd) : 0,
+    rpm: freshRpm ? Math.min(snap.rpmLimit, rules.rpm || provider.rpm || Infinity) : rules.rpm || provider.rpm || null,
     maxConcurrent: rules.maxConcurrent || provider.maxConcurrent || null,
   };
 }
 
 // ---------- 记录调用结果 → 更新熔断 / 自适应额度状态 ----------
 const QUOTA_RE = /(quota|daily|exceed|insufficient|credit|balance|allowance|usage limit|额度|余额|超出|上限)/i;
-const RPM_RE = /(per minute|rpm|rate.?limit|too many requests|slow down)/i;
+const RPM_RE = /(per minute|rpm|tpm|rate.?limit|too many requests|slow down|concurrency|每分钟|并发|限流)/i;
 
 export function isQuotaMessage(text = '') {
   return QUOTA_RE.test(String(text)) && !RPM_RE.test(String(text));
@@ -124,11 +132,13 @@ export function recordOutcome(providerId, outcome) {
 
   switch (outcome.type) {
     case 'success': {
+      // 并发中较早发出的请求完成时，仍需遵守其他请求刚收到的冷却时间。
+      if (c.until > now || exhausted[providerId]?.until > now) return;
       c.state = 'closed'; c.failures = 0; c.until = null; c.reason = null; c.kind = null; c.lastSuccessAt = now;
       if (exhausted[providerId] && exhausted[providerId].source === 'upstream') delete exhausted[providerId];
       // 上游响应头显示额度已归零 → 直接标记到重置时间
       const snap = rt.quotaSnapshot && rt.quotaSnapshot[providerId];
-      if (snap && snap.remainingUsd != null && snap.remainingUsd <= 0.0000001) {
+      if (snap && (!snap.resetAt || snap.resetAt > now) && snap.remainingUsd != null && snap.remainingUsd <= 0.0000001) {
         rt.routing.exhausted[providerId] = { until: snap.resetAt || windowResetAt('daily', now), reason: '上游额度已用完', source: 'upstream', at: now };
       }
       break;
@@ -149,7 +159,7 @@ export function recordOutcome(providerId, outcome) {
     }
     case 'rate_limit': {
       c.failures += 1; c.state = 'open'; c.kind = 'rate_limit'; c.openedAt = now;
-      c.until = now + Math.max(5000, Math.min(outcome.retryAfterMs || 30000, 5 * 60 * 1000));
+      c.until = now + Math.max(5000, outcome.retryAfterMs || 30000);
       c.reason = outcome.reason || '上游限流';
       break;
     }

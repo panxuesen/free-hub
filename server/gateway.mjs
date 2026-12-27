@@ -41,6 +41,11 @@ function modelListOf(provider) {
 }
 
 function candidateOf(provider, m, ev) {
+  const slot = slotOf(provider.id);
+  const rpm = ev.rpm || (provider.id === 'inferaft' ? 600 : 300);
+  const maxConcurrent = ev.probe ? 1 : ev.maxConcurrent || (provider.id === 'inferaft' ? 8 : 4);
+  const starts = slot.starts.filter((ts) => ts > Date.now() - 60000).length;
+  const load = Math.max(slot.inflight / maxConcurrent, starts / rpm);
   return {
     providerId: provider.id,
     providerName: provider.name,
@@ -48,7 +53,7 @@ function candidateOf(provider, m, ev) {
     canonical: m.canonical,
     model: m,
     free: m.free ?? !!provider.free,
-    routing: { status: ev.status, probe: ev.probe, windows: ev.windows },
+    routing: { status: ev.status, probe: ev.probe, windows: ev.windows, usdPressure: ev.usdPressure, rpm, maxConcurrent, load },
   };
 }
 
@@ -59,7 +64,7 @@ function candidatesForCanonical(canonical, providers, skipped, body) {
     const matched = modelListOf(p).find((m) => m.available !== false && m.canonical === canonical);
     if (!matched) continue;
     // 按免费规则评估：额度窗口是否用尽、是否处于熔断冷却
-    const ev = evaluateProvider(p);
+    const ev = evaluateProvider(p, Date.now(), matched);
     if (!ev.ok) {
       if (skipped) skipped.push({ providerId: p.id, providerName: p.name, status: ev.status, reasons: ev.reasons });
       continue;
@@ -69,7 +74,20 @@ function candidatesForCanonical(canonical, providers, skipped, body) {
   return list;
 }
 
-export function resolveCandidates(requested, { stream = true, recheck = false, body = {} } = {}) {
+export function resolveCandidates(requested, options = {}) {
+  const body = options.body || {};
+  const freeOnly = String(requested).trim() === 'free' || body._hub?.freeOnly === true;
+  const result = resolveRoutes(requested, options);
+  if (!freeOnly || result.error || result.notConnected) return result;
+  result.freeOnly = true;
+  result.candidates = result.candidates.filter((candidate) => candidate.model.free === true);
+  if (!result.candidates.length) {
+    result.error = '当前没有可用的免费模型，请检查免费额度、冷却时间和模型配置';
+  }
+  return result;
+}
+
+function resolveRoutes(requested, { stream = true, recheck = false, body = {} } = {}) {
   const rt = getRuntime();
   const providers = listProvidersInternal();
   const catalog = loadCatalog();
@@ -99,9 +117,9 @@ export function resolveCandidates(requested, { stream = true, recheck = false, b
       const models = modelListOf(p);
       const m = models.find((x) => x.id === mid || x.aliases?.includes(mid))
         || models.find((x) => x.canonical === mid && x.available !== false);
-      if (!m) return { canonical: mid, candidates: [], skipped, error: `供应商 ${p.name} 没有模型 ${mid}` };
+      if (!m || m.available === false) return { canonical: mid, candidates: [], skipped, error: `供应商 ${p.name} 没有模型 ${mid}` };
       if (!p.enabled || !p.apiKey) return { canonical: m.canonical, candidates: [], skipped, notConnected: p.id };
-      const ev = evaluateProvider(p);
+      const ev = evaluateProvider(p, Date.now(), m);
       if (!ev.ok) {
         skipped.push({ providerId: p.id, providerName: p.name, status: ev.status, reasons: ev.reasons });
         return { canonical: m.canonical, auto: false, candidates: [], skipped };
@@ -160,11 +178,11 @@ async function openChatStream(response) {
       collector.push(decoder.decode(value, { stream: true }));
       const state = collector.state;
       if (state.upstreamErrorBeforeOutput) break;
-      if (state.hasOutput || state.finishReason) return { reader, initialChunks };
+      if (state.hasOutput || state.finishReason === 'content_filter') return { reader, initialChunks };
       if (state.sawDone) break;
     }
     const { upstreamError, upstreamErrorBeforeOutput, hasOutput, finishReason } = collector.finish();
-    if (!upstreamErrorBeforeOutput && (hasOutput || finishReason || (buffered >= 65536 && !upstreamError))) return { reader, initialChunks };
+    if (!upstreamErrorBeforeOutput && (hasOutput || finishReason === 'content_filter')) return { reader, initialChunks };
     const error = upstreamError || { message: '上游流未返回有效内容', type: 'upstream_error', code: 'empty_upstream_stream' };
     reader.cancel().catch(() => {});
     return { error };
@@ -220,7 +238,7 @@ function captureRateLimit(providerId, headers) {
   } catch { return null; }
 }
 
-function markHealth(providerId, ok, latencyMs, message) {
+export function markHealth(providerId, ok, latencyMs, message) {
   try {
     const rt = getRuntime();
     rt.health ||= {};
@@ -266,6 +284,10 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
   const backoff = [1500, 3500, 7000, 10000];
   const tried = new Set(exclude);
 
+  if (resolved.freeOnly && resolved.error) {
+    return { ok: false, status: 429, requestId: reqId, canonical: resolved.canonical, attempts,
+      error: { message: resolved.error, type: 'rate_limit_error', code: 'free_providers_unavailable' } };
+  }
   if (resolved.error) {
     return { ok: false, status: 400, requestId: reqId, canonical: resolved.canonical, attempts, error: { message: resolved.error, type: 'invalid_request_error', code: 'model_not_found' } };
   }
@@ -309,12 +331,17 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
 
   const runOne = async (provider, cand, hasMore) => {
     const release = await acquireSlot(provider.id, {
-      maxConcurrent: provider.rules?.maxConcurrent || provider.maxConcurrent || (provider.id === 'inferaft' ? 8 : 4),
-      rpm: provider.rules?.rpm || provider.rpm || (provider.id === 'inferaft' ? 600 : 300),
+      maxConcurrent: cand.routing.maxConcurrent,
+      rpm: cand.routing.rpm,
       waitMs: hasMore && rt.settings.providerStrategy !== 'manual' ? 0 : 5000,
     });
     if (!release) {
-      return { kind: 'retryable', attempt: { provider: provider.id, providerName: provider.name, model: cand.modelId, status: 429, ms: 0, error: '本地并发/限速等待超时' }, err: { message: '当前并发已满，请稍后重试', type: 'rate_limit_error', code: 'hub_concurrency_limit' }, status: 429 };
+      return { kind: 'retryable', attempt: { provider: provider.id, providerName: provider.name, model: cand.modelId, status: 429, ms: 0, code: 'hub_concurrency_limit', error: '本地并发/限速等待超时' }, err: { message: '当前并发已满，请稍后重试', type: 'rate_limit_error', code: 'hub_concurrency_limit' }, status: 429 };
+    }
+    if (!evaluateProvider(provider, Date.now(), cand.model).ok) {
+      release();
+      const err = { message: '等待期间线路已进入冷却或额度耗尽', type: 'rate_limit_error', code: 'provider_unavailable' };
+      return { kind: 'retryable', status: 429, err, attempt: { provider: provider.id, model: cand.modelId, status: 429, ms: 0, skipped: true, error: err.message } };
     }
     const started = Date.now();
     const controller = new AbortController();
@@ -343,6 +370,7 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
       });
       const opened = stream && resp.ok ? await openChatStream(resp) : null;
       const data = !stream && resp.ok ? await resp.json().catch(() => null) : null;
+      const errorText = resp.ok ? null : await resp.text();
       clearTimeout(headerTimer);
       const upstreamError = opened?.error || data?.error;
       const status = upstreamError ? streamedErrorStatus(upstreamError) : resp.status;
@@ -351,14 +379,18 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
       if (!resp.ok || upstreamError) {
         const err = upstreamError
           ? parseErrorBody(JSON.stringify({ error: upstreamError }))
-          : parseErrorBody(await resp.text().catch(() => ''));
+          : parseErrorBody(errorText);
         const ms = Date.now() - started;
         release(); cleanup();
-        if (status === 402) markHealth(provider.id, true, ms, `额度不足：${err.message.slice(0, 80)}`);
+        if (status === 429) markHealth(provider.id, false, ms, '上游限流');
+        else if (status === 402) markHealth(provider.id, false, ms, `额度不足：${err.message.slice(0, 80)}`);
         else if ([401, 403].includes(status)) markHealth(provider.id, false, ms, `鉴权失败：${err.message.slice(0, 80)}`);
-        else if (status >= 500) markHealth(provider.id, false, ms, `上游错误 ${status}`);
+        else if (status === 408 || status >= 500) markHealth(provider.id, false, ms, `上游错误 ${status}`);
         const attempt = { provider: provider.id, providerName: provider.name, model: cand.modelId, status: status, ms, error: err.message.slice(0, 200), code: err.code };
-        const retryAfterMs = (Number(resp.headers.get('retry-after') || 0) || 0) * 1000;
+        const retry = resp.headers.get('retry-after');
+        const retryAfterMs = Number.isFinite(Number(retry))
+          ? Math.max(0, Number(retry) * 1000)
+          : Math.max(0, Date.parse(retry) - Date.now()) || 0;
         if (status === 413 || (status === 400 && ['body_too_large', 'request_too_large', 'payload_too_large'].includes(err.code))) {
           return {
             kind: 'retryable', attempt: { ...attempt, code: err.code || 'body_too_large' },
@@ -366,7 +398,7 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
           };
         }
         if (status === 429 && (err.code === 'free_daily_busy' || /capacity/i.test(err.message || ''))) {
-          return { kind: 'capacity', attempt, err, retryAfterMs: retryAfterMs ? Math.min(15000, retryAfterMs) : 0 };
+          return { kind: 'capacity', attempt, err, retryAfterMs };
         }
         const modelRejected = status === 400 && ['model_not_found', 'model_access_denied', 'unsupported_model', 'invalid_model'].includes(err.code);
         const limit = /(?:at most|maximum(?: is| of)?)\s+(\d+)/i.exec(err.message);
@@ -398,12 +430,20 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
       }
 
       if (stream) {
-        markHealth(provider.id, true, Date.now() - started, '流式调用成功');
-        recordOutcome(provider.id, { type: 'success' });
-        return { kind: 'ok', ...opened, release, cleanup, started, rateLimit };
+        const readNext = async () => {
+          const timer = setTimeout(() => controller.abort(new Error('upstream_timeout')), headerTimeoutMs);
+          try { return await opened.reader.read(); }
+          finally { clearTimeout(timer); }
+        };
+        return { kind: 'ok', ...opened, readNext, release, cleanup, started, rateLimit };
       }
 
-      if (!data || typeof data !== 'object') {
+      const message = data?.choices?.[0]?.message;
+      const validMessage = message && (message.content || message.reasoning_content || message.reasoning ||
+        message.tool_calls?.length || message.function_call || message.refusal || message.audio);
+      if (!validMessage && data?.choices?.[0]?.finish_reason !== 'content_filter') {
+        markHealth(provider.id, false, Date.now() - started, '上游返回无效对话响应');
+        recordOutcome(provider.id, { type: 'server', reason: '上游返回无效对话响应' });
         release(); cleanup();
         return { kind: 'retryable', attempt: { provider: provider.id, providerName: provider.name, model: cand.modelId, status: 502, ms: Date.now() - started, error: '上游返回了无法解析的响应' }, err: { message: '上游返回了无法解析的响应', type: 'upstream_error', code: 'bad_upstream_json' }, status: 502 };
       }
@@ -416,7 +456,7 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
       release(); cleanup();
       const ms = Date.now() - started;
       const aborted = signal?.aborted;
-      const isTimeout = e?.name === 'TimeoutError' || /upstream_timeout/.test(String(e?.message || e?.cause?.message || ''));
+      const isTimeout = controller.signal.reason?.message === 'upstream_timeout' || e?.name === 'TimeoutError' || /upstream_timeout/.test(String(e?.message || e?.cause?.message || ''));
       const cause = e?.cause?.code || e?.cause?.message || '';
       const msg = aborted ? '客户端已取消请求' : isTimeout ? '上游响应超时' : `网络错误：${e.message}${cause ? `（${cause}）` : ''}`;
       const attempt = { provider: provider.id, providerName: provider.name, model: cand.modelId, status: 0, ms, error: msg.slice(0, 200) };
@@ -435,18 +475,19 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
     if (attemptsCount >= maxAttempts) break;
     if (tried.has(cand.providerId)) continue;
     const provider = listProvidersInternal().find((p) => p.id === cand.providerId);
-    if (!provider?.enabled || !evaluateProvider(provider).ok) continue;
+    if (resolved.freeOnly && !provider?.models?.some(m => m.id === cand.modelId && m.free === true && m.available !== false)) continue;
+    if (!provider?.enabled || !evaluateProvider(provider, Date.now(), cand.model).ok) continue;
     tried.add(cand.providerId);
     attemptsCount += 1;
     // 是否还有其它未尝试的候选供应商（用于决定「繁忙时立即切换」还是「原地退避重试」）
-    const hasMore = candidates.slice(ci + 1).some((c) => !tried.has(c.providerId));
+    const hasMore = attemptsCount < maxAttempts && candidates.slice(ci + 1).some((c) => !tried.has(c.providerId));
 
     let capTry = 0;
     for (;;) {
       const r = await runOne(provider, cand, hasMore);
       if (r.kind === 'ok') {
         if (stream) {
-          return { ok: true, kind: 'stream', reader: r.reader, initialChunks: r.initialChunks, release: r.release, cleanup: r.cleanup, rateLimit: r.rateLimit || null, requestId: reqId, canonical: cand.canonical, candidate: cand, attempts, startedAt: t0, started: r.started };
+          return { ok: true, kind: 'stream', reader: r.reader, readNext: r.readNext, initialChunks: r.initialChunks, release: r.release, cleanup: r.cleanup, rateLimit: r.rateLimit || null, requestId: reqId, canonical: cand.canonical, candidate: cand, attempts, startedAt: t0, started: r.started };
         }
         return { ok: true, kind: 'json', data: r.data, rateLimit: r.rateLimit || null, requestId: reqId, canonical: cand.canonical, candidate: cand, attempts, startedAt: t0, started: r.started };
       }
@@ -462,23 +503,24 @@ export async function executeChat({ body, stream = false, signal, exclude = [] }
         if (hasMore && !signal?.aborted) {
           // 还有其它候选：立即熔断该供应商一小段时间并切换到下一家
           attempts.push({ ...r.attempt, error: `${r.attempt.error}（免费通道繁忙，切换下一家）` });
-          recordOutcome(provider.id, { type: 'rate_limit', reason: '免费通道繁忙', retryAfterMs: 30000 });
+          recordOutcome(provider.id, { type: 'rate_limit', reason: '免费通道繁忙', retryAfterMs: r.retryAfterMs || 30000 });
           lastError = { message: `${provider.name} 免费通道繁忙，已切换到下一家候选`, type: 'rate_limit_error', code: 'free_daily_busy' };
           lastStatus = 429;
           break;
         }
-        if (capTry < maxCapRetries && !signal?.aborted) {
+        if (capTry < maxCapRetries && r.retryAfterMs <= 15000 && !signal?.aborted) {
           const wait = Math.max(r.retryAfterMs || 0, backoff[capTry] || 5000);
           await sleep(wait);
           if (signal?.aborted) {
             attempts.push({ ...r.attempt, error: `${r.attempt.error}（等待重试期间客户端取消）` });
             return { ok: false, status: 499, requestId: reqId, canonical: cand.canonical, attempts, error: { message: '客户端已取消请求', type: 'invalid_request_error', code: 'client_aborted' } };
           }
+          attempts.push(r.attempt);
           capTry += 1;
           continue;
         }
         attempts.push({ ...r.attempt, error: `${r.attempt.error}（免费通道繁忙，已重试 ${capTry} 次）` });
-        recordOutcome(provider.id, { type: 'rate_limit', reason: '免费通道繁忙', retryAfterMs: 30000 });
+        recordOutcome(provider.id, { type: 'rate_limit', reason: '免费通道繁忙', retryAfterMs: r.retryAfterMs || 30000 });
         lastError = { message: `${provider.name} 免费通道当前繁忙（free_daily_busy），已自动重试 ${capTry} 次仍未成功，请稍等几秒再试；订阅套餐可获得优先通道。`, type: 'rate_limit_error', code: 'free_daily_busy' };
         lastStatus = 429;
         break;

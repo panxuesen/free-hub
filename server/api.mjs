@@ -9,7 +9,7 @@ import {
   canonicalModels, loadCatalog, maskKey, newGatewayKey,
 } from './runtime.mjs';
 import {
-  executeChat, createSseCollector, estimateTokens, resolveCandidates,
+  executeChat, markHealth, createSseCollector, estimateTokens, resolveCandidates,
 } from './gateway.mjs';
 import { normalizeReasoningOutput, requestedEffort } from './reasoning.mjs';
 import { recentChatTimings } from './speed.mjs';
@@ -253,7 +253,7 @@ async function handleChat(req, res, { body, keyName = '', keyId = null, extraHea
     for (;;) {
       const { value, done } = initialIndex < initialChunks.length
         ? { value: initialChunks[initialIndex++] }
-        : await reader.read();
+        : await result.readNext();
       if (done) { writeChunk(decoder.decode(), true); break; }
       if (res.writableEnded) break;
       const text = decoder.decode(value, { stream: true });
@@ -263,14 +263,14 @@ async function handleChat(req, res, { body, keyName = '', keyId = null, extraHea
         firstChunkSent = true;
       }
       writeChunk(text);
-      if (collector.state.sawDone) break;
+      if (collector.state.sawDone || collector.state.upstreamError) break;
     }
   } catch (e) {
     streamErr = e.message || 'stream_error';
-    if (!ac.signal.aborted) {
-      try { res.write(`data: ${JSON.stringify({ error: { message: '上游流中断：' + streamErr, type: 'upstream_error', code: 'stream_interrupted' } })}\n\n`); } catch {}
-    }
   } finally {
+    result.cleanup();
+    reader.cancel().catch(() => {});
+    result.release();
     const st = collector.finish();
     const latencyMs = Date.now() - result.startedAt;
     let usage = st.usage;
@@ -279,23 +279,30 @@ async function handleChat(req, res, { body, keyName = '', keyId = null, extraHea
       usage = estimateTokens({ body, contentChars: st.contentChars, reasoningChars: st.reasoningChars });
       estimated = true;
     }
-    const completed = st.sawDone || (ac.signal.aborted && st.finishReason);
+    const completed = st.sawDone || !!st.finishReason;
     const cancelled = ac.signal.aborted && !completed && !st.upstreamError;
     if (st.upstreamError) streamErr = st.upstreamError.message || '上游返回流式错误';
-    else if (completed) streamErr = null;
+    else if (completed && ac.signal.aborted) streamErr = null;
     else if (cancelled) streamErr = '客户端已取消请求';
+    else if (!completed && !streamErr) streamErr = '上游流提前结束';
     const error = streamErr;
     const ok = !cancelled && !error;
     const costUsd = Number(usage.cost || 0) || 0;
+    if (!cancelled) {
+      if (!ok && !st.upstreamError && !res.destroyed) {
+        const failure = { message: '上游流中断', type: 'upstream_error', code: 'stream_interrupted' };
+        res.write(`\n\ndata: ${JSON.stringify({ error: failure })}\n\n`);
+      }
+      markHealth(cand.providerId, ok, Date.now() - result.started, ok ? '流式调用完成' : '上游流中断');
+      recordOutcome(cand.providerId, ok ? { type: 'success' } : { type: 'server', reason: error });
+    }
     recordRequest({
       id: result.requestId, ts: Date.now(), model: cand.modelId, canonical: result.canonical, provider: cand.providerId,
       status: ok ? 200 : cancelled ? 499 : 502, ok, stream: true, promptTokens: usage.prompt_tokens || 0, completionTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0, costUsd, latencyMs, ttftMs, upstreamMs: st.firstTokenAt == null ? null : st.firstTokenAt - result.started, keyName, attempts: result.attempts, error, estimated,
     });
     if (keyId) touchGatewayKey(keyId);
-    result.cleanup?.();
-    if (st.sawDone) reader.cancel().catch(() => {});
-    result.release?.();
+
     if (!res.writableEnded) { try { res.end(); } catch {} }
   }
 }
@@ -361,7 +368,7 @@ export async function handleGateway(req, res, url) {
     try { body = await readJsonBody(req); } catch { return sendJson(res, 400, { error: { type: 'invalid_request_error', message: 'invalid json' } }, CORS_HEADERS); }
     const sys = body.system ? [{ role: 'system', content: typeof body.system === 'string' ? body.system : JSON.stringify(body.system) }] : [];
     const msgs = [...sys, ...(body.messages || []).map((m) => ({ role: m.role, content: typeof m.content === 'string' ? m.content : (m.content || []).map((c) => c.text || '').join('') }))];
-    const oai = { model: body.model || 'auto', messages: msgs, max_tokens: body.max_tokens || 4096, temperature: body.temperature, stream: !!body.stream, reasoning_effort: body.reasoning_effort, thinking: body.thinking };
+    const oai = { _hub: body._hub, model: body.model || 'auto', messages: msgs, max_tokens: body.max_tokens || 4096, temperature: body.temperature, stream: !!body.stream, reasoning_effort: body.reasoning_effort, thinking: body.thinking };
     if (body.stream) {
       // 直接透传 OpenAI SSE（Anthropic 客户端需自行适配）
       return handleChat(req, res, { body: oai, keyName: auth.ok ? auth.keyObj.name : '本机免密', keyId: auth.ok ? auth.keyObj.id : null, extraHeaders: CORS_HEADERS });
@@ -369,7 +376,16 @@ export async function handleGateway(req, res, url) {
     const badBody = validateChatBody(oai);
     if (badBody) return sendJson(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: badBody } }, CORS_HEADERS);
     const result = await executeChat({ body: oai, stream: false });
-    if (!result.ok) return sendJson(res, result.status || 502, { type: 'error', error: { type: result.error?.type || 'api_error', message: result.error?.message || 'failed' } }, CORS_HEADERS);
+    if (!result.ok) {
+      recordRequest({
+        id: result.requestId, ts: Date.now(), model: oai.model, canonical: result.canonical,
+        provider: result.attempts.at(-1)?.provider || 'none', status: result.status, ok: false,
+        stream: false, attempts: result.attempts, error: result.error?.message,
+        latencyMs: result.attempts.reduce((sum, attempt) => sum + attempt.ms, 0),
+        keyName: auth.ok ? auth.keyObj.name : '本机免密',
+      });
+      return sendJson(res, result.status || 502, { type: 'error', error: result.error }, CORS_HEADERS);
+    }
     const data = result.data || {};
     const msg = data.choices?.[0]?.message || {};
     const usage = data.usage || {};
@@ -796,7 +812,7 @@ export async function handleApi(req, res, url) {
       const r = resolveCandidates(model, { stream: url.searchParams.get('stream') !== 'false' });
       return sendJson(res, 200, {
         model, canonical: r.canonical, auto: !!r.auto,
-        candidates: r.candidates.map((c) => ({ provider: c.providerId, providerName: c.providerName, model: c.modelId, timing: c.timing || null, probe: !!c.routing?.probe, windows: c.routing?.windows || [] })),
+        candidates: r.candidates.map((c) => ({ provider: c.providerId, providerName: c.providerName, model: c.modelId, free: c.model.free === true, score: c.score, load: c.routing.load, reliability: c.reliability, timing: c.timing || null, probe: !!c.routing?.probe, windows: c.routing?.windows || [] })),
         skipped: r.skipped || [],
         error: r.error || null,
       });

@@ -9,12 +9,17 @@
   - **Fortytwo Network**（候选，预付费）—— 3 个模型（DeepSeek V4.1 Flash 1214 / Qwen4-35B-A3B / Laser Blue），按量预付费 credits、无免费模型；2026-12-24 11:03 实测 `/v1/models` 200，但对话返回 `402 insufficient_quota`（账户余额为 0），充值后自动可用
   - **Zro（MoonMath.ai）**（免费回退）—— `zro/deepseek-v4.1-flash`，[官方接口文档](https://zro.moonmath.ai/docs/api)
   - **100milionseek**（免费回退）—— `hms/deepseek-v4.1-flash-free`，[官方接口文档](https://100milionseek.top/docs)
-- 供应商目录：**26 家**（含 6 家已配置密钥的供应商），含免费额度、注册要求与本次自动注册探测结果
+  - **TokenRouter**（免费回退）—— `deepseek/deepseek-v4.1-flash-1214-free`，[官方接口文档](https://www.tokenrouter.com/docs/tokenrouter-feature-guide/)
+- 供应商目录：**27 家**（含 8 家已配置密钥的供应商），含免费额度、注册要求与本次自动注册探测结果
 - 自动路由：`auto` 默认选择 `deepseek-v4.1-flash`，默认优先真实对话响应较快的供应商
 - 网关地址：`http://127.0.0.1:8790/v1`（本机回环，仅本机可访问）
 - 控制台：`http://127.0.0.1:8790`
 
 ---
+
+仅使用免费线路时，将请求设为 `"model": "free"`，按 auto 候选链筛选目录中明确标记免费的模型。指定模型时可加 `"_hub": {"freeOnly": true}`。两种写法均支持 `/v1/chat/completions` 和 `/v1/messages`。无可用免费候选时返回 HTTP 429 和 `free_providers_unavailable`。实际免费额度以供应商账户为准。普通 `auto` 仍允许付费候选。
+
+在 `/api/route?model=free` 查看候选、负载和近期表现。相同免费等级、可用状态及推理适配等级下，评分越低越优先。执行 `node scripts/routing-test.mjs` 可用本地模拟上游验证回退和断流。
 
 ## 1. 快速开始
 
@@ -40,6 +45,7 @@ AMD_RADEON_API_KEY=rc-...          # AMD Radeon Cloud 密钥（Base URL https://
 AMD_DAILY_USD=5                    # AMD 每日美元额度保护阈值（对应响应头 x-ratelimit-limit-user-daily-usd）
 AETHERCOMPUTE_API_KEY=ae_live_...  # AetherComputee 密钥（Base URL https://api.aethercomputee.com/v1）
 FORTYTWO_API_KEY=sk-ft-v2-...      # Fortytwo Network 密钥（Base URL https://api.fortytwo.network/v1；预付费 credits，账户余额为 0 时返回 402）
+TOKENROUTER_API_KEY=sk-...         # TokenRouter 密钥（Base URL https://api.tokenrouter.com/v1；免费模型 deepseek/deepseek-v4.1-flash-1214-free）
 ```
 
 > 常驻入口固定为 8790。独立运行模式会从配置端口开始寻找空闲端口。
@@ -191,9 +197,9 @@ Authorization: Bearer sk-hub-...
 
 ---
 
-## 6. 25 家供应商目录与本次注册探测结果（2026-12-24）
+## 6. 27 家供应商目录与本次注册探测结果（2026-12-24）
 
-> 目录来源：[羊毛switch · DeepSeek V4.1 Flash 免费供应商目录](https://yangmaoswitch.github.io/website/m/deepseek-deepseek-v4-1-flash.html)（43 家可调用，其中 21 家免费）+ 用户提供的 AMD Radeon Cloud、Inferaft、AetherCompute、Fortytwo Network。
+> 目录来源：[羊毛switch · DeepSeek V4.1 Flash 免费供应商目录](https://yangmaoswitch.github.io/website/m/deepseek-deepseek-v4-1-flash.html)（43 家可调用，其中 21 家免费）+ 用户提供的 AMD Radeon Cloud、Inferaft、AetherCompute、Fortytwo Network、Zro、100milionseek、TokenRouter。
 > 原始注册需求：自动注册一个邮箱并逐一注册供应商。实际探测结果如下——**所有支持纯邮箱注册的平台都要求 Cloudflare Turnstile 人机验证**，其余平台需要手机号 / 实名 / GitHub / 绑卡 / 企业认证，因此未做任何绕过，最终由你提供 Inferaft 密钥完成接入。
 
 | 供应商 | 状态 | 免费额度（针对 DeepSeek V4.1 Flash） | 本次探测结论 |
@@ -202,6 +208,7 @@ Authorization: Bearer sk-hub-...
 | **Inferaft** | ✅ 已接入（回退） | 每天 5,000,000 tokens（无需订阅） | 用户提供密钥，`/v1/models` 12 个模型、`/v1/chat/completions` 流式/非流式实测通过 |
 | **AetherComputee** | ✅ 已接入 | 每天领取 500 万 tokens，月上限 5000 万 | [接口文档](https://aethercomputee.com/docs) |
 | **Fortytwo Network** | ✅ 已接入（余额不足） | 预付费 credits（$5 起）/ 无免费模型；DeepSeek V4.1 Flash 1214 输入 $0.15 / 输出 $0.60 每百万 tokens | 用户提供密钥；`/v1/models` 3 个模型（200），3 个模型对话均 `402 insufficient_quota`（账户余额为 0），充值后自动可用 |
+| **TokenRouter** | ✅ 已接入 | 免费模型 `deepseek/deepseek-v4.1-flash-1214-free`（输入/输出 $0，官方标注 Free + Self-hosted Inference） | 用户提供密钥；`/v1/models` 1 个模型（200），非流式/流式/工具调用/reasoning_effort 实测通过 |
 | Electron Hub | ⛔ 自动注册被拦截 | 每周 $0.25 + 每日 10 次 `:free` 模型 | `app.electronhub.ai` 被 Vercel Security Checkpoint 拦截（429），且免费模型需绑定 Discord |
 | Token Harbor | ⛔ 人机验证 | 每周 :free 额度，60 次/分钟 | 邮箱+密码提交后弹出 Cloudflare Turnstile「Verify you are human」 |
 | Zro (MoonMath.ai) | ⛔ 人机验证 | 每天免费 `deepseek-v4.1-flash`（256K 上下文） | Clerk 注册触发 Turnstile，自动化环境提示「The CAPTCHA failed to load」 |
@@ -236,7 +243,7 @@ Authorization: Bearer sk-hub-...
 
 - **对话**：模型选择（`auto` / 当前可用 / 未解锁分组）、流式输出、思考过程折叠、Markdown（标题/列表/代码块复制/表格/引用）、元信息（供应商、tokens、成本、耗时、首字、思考 tokens）、停止/重新生成/复制、本地多会话（localStorage）、系统提示词、温度、最大输出、思考开关（按供应商能力自动映射）。
 - **总览**：今日请求/Token/成功率/平均耗时、多个额度池（AMD 美元额度含上游剩余与 RPM、Inferaft token 额度、AetherCompute 自适应额度、Fortytwo 预付费余额池等；免费额度在前、预付费池在后）、已接入供应商健康与路由状态、供应商接入进度条、7 天用量图、快速开始 curl、最近请求。
-- **供应商**：25 家卡片、状态筛选、额度说明、原始模型名、注册要求、填写/更换/移除密钥、测试连接、启停开关、立即恢复熔断、添加自定义供应商。
+- **供应商**：27 家卡片、状态筛选、额度说明、原始模型名、注册要求、填写/更换/移除密钥、测试连接、启停开关、立即恢复熔断、添加自定义供应商。
 - **模型**：DeepSeek V4.1 Flash 横幅、模型目录表、供应商明细弹窗、一键去对话。
 - **用量**：14 天图表、按模型/按供应商统计、额度保护进度。
 - **请求日志**：每次调用的模型、供应商、回退链、状态、tokens、耗时、首字、来源密钥；可自动刷新与清空。
@@ -273,6 +280,15 @@ Authorization: Bearer sk-hub-...
 - 错误码：`402 insufficient_quota`（余额用尽）、`402 payment_hold`、`402 account_spend_limit_reached`、`429 billing_limit_exceeded`（密钥消费上限）、`429 rate_limit_exceeded`、`429 concurrency_limit_exceeded`、`429 capacity_exhausted`、`429 token_quota_exceeded`、`503 admission_unavailable / server_draining`、`504 upstream_timeout` 等。
 - **当前状态（2026-12-24 11:03）**：`GET /v1/models` 返回 200（3 个模型），但 3 个模型 `POST /v1/chat/completions` 均返回 `HTTP 402 {"error":{"code":"insufficient_quota","message":"The account balance is exhausted."}}` —— 该密钥所属账户余额为 0。
 - 网关处理：密钥已保存并启用；首次遇到 402 会把它标记为「额度耗尽」到次日 00:00（`runtime.routing.exhausted.fortytwo`），`auto` 路由会跳过它直接走其它供应商，不拖慢请求。充值后在「供应商」页对 Fortytwo 点「立即恢复」即可立刻回到候选链（排在 Inferaft 之后）；若未手动恢复，次日 00:00 后自动半开探测，成功即恢复。`429 billing_limit_exceeded` 按短冷却处理，不会误判为账号额度耗尽。
+
+## 8.07 关于 TokenRouter（实测记录）
+
+- 文档：<https://www.tokenrouter.com/docs/tokenrouter-feature-guide/>，Base URL `https://api.tokenrouter.com/v1`，OpenAI 兼容（`GET /v1/models`、`POST /v1/chat/completions`，支持 SSE 流式与 `stream_options.include_usage`）。
+- `GET /v1/models` 当前密钥仅返回 1 个模型：`deepseek/deepseek-v4.1-flash-1214-free`（→ canonical `deepseek-v4.1-flash`，上游实际模型 `deepseek-v4.1-flash-1214`）。模型页标注 Free + Self-hosted Inference，输入/输出价格均为 $0（`/api/pricing` 中 `model_ratio: 0`、`model_price: 0`）。
+- 能力：1M 上下文；非流式 `max_tokens` 上限 65536（超出返回 `400 non_streaming_token_limit`），流式可超过 65536；`reasoning_effort` 仅支持 `none / low / high / max`（其它档位由网关映射到最近档位）；工具调用正常；思考内容在 `reasoning_content`，流式带 `usage`。
+- 错误：鉴权失败返回 `401 {"error":{"code":"","message":"Unauthorized. ...","type":"api_error"}}`；短时间高频请求会返回 `429 bad_response_status_code`（Too many requests），网关按限流短冷却处理并自动切换下一家。
+- 实测 2026-12-25：`GET /v1/models` 200；`POST /v1/chat/completions` 非流式与流式均 200；`reasoning_effort` none/low/high/max 均 200；工具调用返回 `tool_calls`；流式 `stream_options.include_usage` 返回 usage。
+- 网关处理：密钥已保存并启用，优先级 6（排在 Zro 之后）；免费额度未公开，按自适应窗口处理，遇到 429/402 自动熔断并在次日 00:00 恢复。
 
 ## 8.1 关于 AMD Radeon Cloud · Token Factory（实测记录）
 

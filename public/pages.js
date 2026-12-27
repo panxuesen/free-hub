@@ -374,7 +374,7 @@ export async function providers(ctx) {
   const refresh = () => ctx.rerender();
 
   return {
-    title: '供应商', sub: `${list.length} 家供应商 · ${count('connected')} 家已接入 · ${d.providerStrategy === 'manual' ? '按列表顺序路由' : '速度优先路由'}`,
+    title: '供应商', sub: `${list.length} 家供应商 · ${count('connected')} 家已接入 · ${d.providerStrategy === 'manual' ? '按列表顺序路由' : '智能优先路由'}`,
     actionsHtml: `<button class="btn btn-sm" data-action="refresh">${icon('refresh', 14)} 刷新</button>`,
     html,
     mount(view, actions) {
@@ -830,7 +830,28 @@ URL:           ${base}
 Key:           ${key}`,
   };
   const tabBtns = [['curl', 'cURL'], ['python', 'Python'], ['node', 'Node.js'], ['anthropic', 'Anthropic Messages'], ['clients', '客户端配置']];
+  const feat = (ic, t, d) => `<div class="doc-feat"><span class="doc-feat-ic">${icon(ic, 15)}</span><div class="grow"><div class="doc-feat-t">${t}</div><div class="doc-feat-d">${d}</div></div></div>`;
   const html = `
+  <div class="card hero-banner docs-hero">
+    <div class="hero-icon">${icon('book', 24)}</div>
+    <div class="grow">
+      <div class="hero-title">接入文档 <span class="badge badge-free">OpenAI 兼容</span><span class="badge badge-blue">Anthropic Messages</span></div>
+      <div class="hero-desc">把 FreeHub 当作 OpenAI 兼容端点，接入任何客户端或代码。示例中已填入你的网关密钥，复制即可运行；额度用尽时网关会自动切换供应商。</div>
+      <div class="tag-row">
+        <span class="chip">${icon('globe', 12)} Base URL 已填入示例</span>
+        <span class="chip">${icon('zap', 12)} SSE 流式输出</span>
+        <span class="chip">${icon('sliders', 12)} reasoning_effort 思考档位</span>
+        <span class="chip">${icon('refresh', 12)} 额度 / 出错自动回退</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="docs-steps">
+    <div class="card doc-step"><span class="doc-step-num">1</span><div><div class="doc-step-t">${icon('key', 13)} 复制接入凭证</div><div class="doc-step-d">右侧「网关信息」卡片里复制 Base URL 和网关密钥，示例已预填。</div></div></div>
+    <div class="card doc-step"><span class="doc-step-num">2</span><div><div class="doc-step-t">${icon('terminal', 13)} 选择示例语言</div><div class="doc-step-d">按客户端选 cURL / Python / Node.js / Anthropic，或查「客户端配置」。</div></div></div>
+    <div class="card doc-step"><span class="doc-step-num">3</span><div><div class="doc-step-t">${icon('chat', 13)} 填入客户端即可</div><div class="doc-step-d">Cline、Cherry Studio、Open WebUI 等只需填 Base URL、密钥、模型 id。</div></div></div>
+  </div>
+
   <div class="docs-grid docs-grid-top">
     <div class="docs-col">
       <div class="card">
@@ -859,27 +880,38 @@ Key:           ${key}`,
       </div>
     </div>
     <div class="card">
-      <div class="card-h"><h3>${icon('shield', 16)} 网关行为</h3></div>
+      <div class="card-h"><h3>${icon('shield', 16)} 网关行为</h3><span class="hint">自动路由 · 限流回退 · 额度保护</span></div>
       <div class="card-b">
-        <div class="small" style="line-height:1.9;color:var(--text-2)">
-          <div><b class="text-2" style="color:#fff">模型名规则</b>：<code class="mono">auto</code> 按候选链自动选；<code class="mono">deepseek-v4.1-flash</code> 选已接入且提供该统一模型的供应商，按所选路由策略选择及回退。</div>
-          <div><b class="text-2" style="color:#fff">按免费规则自动适配</b>：每个供应商在目录里配置了结构化规则（每日/每周/每月/一次性 的 tokens、美元或请求次数窗口，以及 RPM 与并发上限）。网关按规则自动执行：限速与并发取自规则、用量按窗口实时累计、额度达到上限立即跳过该供应商并切到下一家，窗口重置后自动恢复。</div>
-          <div><b class="text-2" style="color:#fff">额度用完自动换供应商</b>：跳过额度已用尽的供应商，切到下一家提供相同模型的供应商。所有候选都不可用时返回 429 <code class="mono">all_providers_unavailable</code> 并列出每家的原因与重置时间。未公开具体数值的额度（Token Harbor、Zro 等）按上游 429/402 信号自适应熔断，到次日/7 天后自动恢复。</div>
-          <div><b class="text-2" style="color:#fff">出错自动轮换（熔断器）</b>：401/403 鉴权失败 → 熔断 10 分钟；429 限流 → 冷却 Retry-After 或 30 秒；402/429 额度类错误 → 标记额度用尽至次日 00:00；5xx/网络/超时 → 15 秒起指数退避（最长 5 分钟）；404 模型不存在 / 400 请求错误不惩罚供应商。冷却结束进入半开探测，成功即恢复，连续失败继续延长冷却；也可在「供应商」页点「立即恢复」。</div>
-          <div><b class="text-2" style="color:#fff">繁忙即切换</b>：Inferaft 免费通道返回 <code class="mono">429 free_daily_busy</code> 时，若还有其它候选立即切换下一家（不原地等待）；只有它是唯一候选时才原地退避重试（默认 2 次）。</div>
-          <div><b class="text-2" style="color:#fff">并发与限速</b>：按供应商维护并发信号量与每分钟启动次数（取自规则：AMD 4 并发 / 60 RPM，Inferaft 8 并发 / 600 RPM，低于官方 10 并发 / 1200 RPM 上限）。</div>
-          <div><b class="text-2" style="color:#fff">用量账本</b>：按天聚合请求数、token、耗时、首字延迟，保留最近 60 天与 500 条请求日志；不保存提示词与回复正文。</div>
-          <div><b class="text-2" style="color:#fff">思考档位</b>：统一使用 <code class="mono">reasoning_effort</code>，可设 <code class="mono">auto / none / minimal / low / medium / high / xhigh / max</code>。实际映射结果见响应头 <code class="mono">X-Hub-Reasoning-Applied</code>，思考内容见 <code class="mono">reasoning_content</code>。</div>
+        <div class="doc-feat-grid">
+          ${feat('layers', '<span class="mono">auto</span> 自动路由', '按候选链自动选模型与供应商；指定 canonical id 时选已接入且提供该模型的供应商。')}
+          ${feat('shield', '按免费规则自动适配', '每个供应商配置结构化额度规则（tokens / 美元 / 请求数窗口、RPM 与并发），网关实时累计并在上限时跳过。')}
+          ${feat('refresh', '额度用完自动换供应商', '跳过额度已用尽的供应商切到下一家；全部不可用时返回 429 并列出每家原因与重置时间。')}
+          ${feat('alert', '出错自动轮换（熔断器）', '401 熔断 10 分钟、429 冷却、额度类标记至次日、5xx 指数退避；冷却结束半开探测自动恢复。')}
+          ${feat('zap', '繁忙即切换', 'Inferaft 免费通道返回 <span class="mono">429 free_daily_busy</span> 时立即切换下一候选，无其它候选才原地退避重试。')}
+          ${feat('sliders', '并发与限速', '按供应商维护并发信号量与每分钟启动次数（AMD 4 并发 / 60 RPM，Inferaft 8 并发 / 600 RPM）。')}
+          ${feat('chart', '用量账本', '按天聚合请求数、token、耗时、首字延迟，保留最近 60 天与 500 条请求日志，不保存正文。')}
+          ${feat('sparkles', '思考档位', '统一 <span class="mono">reasoning_effort</span>：auto / none / minimal / low / medium / high / xhigh / max，实际生效值见响应头 <span class="mono">X-Hub-Reasoning-Applied</span>。')}
         </div>
       </div>
     </div>
   </div>
 
   <div class="card mt-16">
-    <div class="card-h"><h3>${icon('terminal', 16)} 调用示例</h3><span class="hint">示例中已填入你的网关密钥，可直接复制运行</span></div>
-    <div class="card-b">
-      <div class="tabs" id="doc-tabs">${tabBtns.map(([k2, label], i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${k2}">${label}</button>`).join('')}</div>
-      ${tabBtns.map(([k2], i) => `<pre class="code" data-panel="${k2}" style="${i === 0 ? '' : 'display:none'}">${esc(samples[k2])}</pre>`).join('')}
+    <div class="card-b" style="padding-bottom:14px">
+      <div class="code-win">
+        <div class="code-win-h">
+          <span class="code-dots"><i></i><i></i><i></i></span>
+          <span class="code-win-lang" id="code-lang">curl</span>
+          <span class="hint">示例中已填入你的网关密钥，可直接复制运行</span>
+          <button class="btn btn-sm btn-ghost code-copy" id="copy-sample" style="margin-left:auto">${icon('copy', 13)} 复制当前示例</button>
+        </div>
+        <div class="code-win-b">
+          <div class="tabs" id="doc-tabs" style="margin-bottom:0">${tabBtns.map(([k2, label], i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${k2}">${label}</button>`).join('')}</div>
+          <div class="code-panels">
+          ${tabBtns.map(([k2], i) => `<div class="code-panel" data-panel="${k2}" style="${i === 0 ? '' : 'display:none'}"><pre class="code">${esc(samples[k2])}</pre></div>`).join('')}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -913,21 +945,25 @@ Key:           ${key}`,
   </div>
 
   <div class="card mt-16">
-    <div class="card-h"><h3>${icon('box', 16)} 可用模型 id</h3><span class="hint">共 ${allModels.length} 个 · 点击 id 可复制</span></div>
+    <div class="card-h"><h3>${icon('box', 16)} 可用模型 id</h3>
+      <div class="row" style="gap:10px">
+        <input class="input doc-model-filter" id="model-filter" placeholder="过滤模型 id…" style="width:180px;padding:6px 11px;font-size:12.5px">
+        <span class="hint">共 ${allModels.length} 个 · 点击 id 可复制</span>
+      </div></div>
     <div class="card-b">
-      <div class="model-group">
+      <div class="model-group" data-model-group="free">
         <div class="model-group-h"><span class="badge badge-free">免费</span><span class="small muted">${freeModels.length} 个文本模型 · 当前网关可直接使用</span></div>
         <div class="model-chip-list">${modelChips(freeModels) || '<span class="small muted">暂无</span>'}</div>
       </div>
-      <div class="model-group mt-12">
+      <div class="model-group mt-12" data-model-group="paid">
         <div class="model-group-h"><span class="badge badge-slate">付费</span><span class="small muted">${paidModels.length} 个文本模型 · 需上游订阅或充值后可用</span></div>
         <div class="model-chip-list">${modelChips(paidModels) || '<span class="small muted">暂无</span>'}</div>
       </div>
-      ${otherModels.length ? `<div class="model-group mt-12">
+      ${otherModels.length ? `<div class="model-group mt-12" data-model-group="other">
         <div class="model-group-h"><span class="badge badge-slate">其他</span><span class="small muted">${otherModels.length} 个 · 图像 / 向量 / 决策路由</span></div>
         <div class="model-chip-list">${modelChips(otherModels)}</div>
       </div>` : ''}
-      <div class="small muted mt-12" style="line-height:1.7">括号外为统一模型 id（canonical）；<code class="mono">auto</code> 为自动路由，按供应商优先级与额度自动选择与回退。完整清单也可随时请求 <code class="mono">GET ${esc(base)}/models</code> 获取。</div>
+      <div class="small muted mt-12" style="line-height:1.7"><span class="model-chip" data-copy-model="auto" title="点击复制模型 id：auto">auto</span> 为自动路由，按供应商优先级与额度自动选择与回退。括号外为统一模型 id（canonical）；完整清单也可随时请求 <code class="mono">GET ${esc(base)}/models</code> 获取。</div>
     </div>
   </div>`;
 
@@ -936,10 +972,22 @@ Key:           ${key}`,
     actionsHtml: `<a class="btn btn-sm btn-primary" href="#/chat">${icon('chat', 14)} 打开对话</a>`, html,
     mount(view) {
       const tabs = view.querySelector('#doc-tabs');
+      const langEl = view.querySelector('#code-lang');
+      const activePanel = () => [...view.querySelectorAll('[data-panel]')].find((p) => p.style.display !== 'none')?.querySelector('pre');
       tabs.addEventListener('click', (e) => {
         const t = e.target.closest('[data-tab]'); if (!t) return;
         tabs.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
         view.querySelectorAll('[data-panel]').forEach((p) => { p.style.display = p.dataset.panel === t.dataset.tab ? '' : 'none'; });
+        const label = tabBtns.find(([k2]) => k2 === t.dataset.tab)?.[1] || t.dataset.tab;
+        if (langEl) langEl.textContent = label;
+      });
+      view.querySelector('#copy-sample')?.addEventListener('click', (e) => {
+        const pre = activePanel();
+        if (!pre) return;
+        copyText(pre.textContent, '示例代码已复制');
+        const btn = e.currentTarget; const old = btn.innerHTML;
+        btn.innerHTML = `${icon('check', 13)} 已复制`;
+        setTimeout(() => { btn.innerHTML = old; }, 1600);
       });
       const keyEl = view.querySelector('#doc-key');
       const toggle = view.querySelector('#toggle-key');
@@ -954,6 +1002,19 @@ Key:           ${key}`,
       });
       view.querySelectorAll('[data-copy-model]').forEach((c) => {
         c.onclick = () => copyText(c.dataset.copyModel, `已复制模型 id：${c.dataset.copyModel}`);
+      });
+      const filter = view.querySelector('#model-filter');
+      filter?.addEventListener('input', () => {
+        const q = filter.value.trim().toLowerCase();
+        view.querySelectorAll('[data-model-group]').forEach((g) => {
+          let visible = 0;
+          g.querySelectorAll('[data-copy-model]').forEach((c) => {
+            const hit = !q || c.dataset.copyModel.toLowerCase().includes(q) || (c.title || '').toLowerCase().includes(q);
+            c.style.display = hit ? '' : 'none';
+            if (hit) visible++;
+          });
+          g.style.display = visible ? '' : 'none';
+        });
       });
     },
   };
@@ -985,10 +1046,10 @@ export async function settings(ctx) {
       <div class="card-b">
         <label class="field"><span>供应商选择策略</span>
           <select class="select" id="provider-strategy">
-            <option value="speed" ${s.settings.providerStrategy !== 'manual' ? 'selected' : ''}>速度优先（默认）</option>
+            <option value="speed" ${s.settings.providerStrategy !== 'manual' ? 'selected' : ''}>智能优先（默认）</option>
             <option value="manual" ${s.settings.providerStrategy === 'manual' ? 'selected' : ''}>按供应商列表顺序</option>
           </select>
-          <div class="help">速度优先按真实对话耗时自动选线路，同等条件使用列表顺序。流式比较首字，非流式比较整次响应。</div>
+          <div class="help">综合近期成功率、限流频率、剩余额度、并发限制和实际响应速度自动选择线路。流式比较首字，非流式比较整次响应。</div>
         </label>
         <label class="field"><span>auto 模型候选链（按顺序尝试）</span>
           <div id="chain-list" class="row wrap" style="gap:7px;margin-bottom:8px">${chain.length ? chain.map((c, i) => `<span class="chip mono" style="padding:5px 9px">${esc(c)}<button class="btn-icon" data-up="${i}" title="上移" style="background:none;border:none;color:var(--text-3);cursor:pointer;padding:0 0 0 4px">↑</button><button class="btn-icon" data-down="${i}" title="下移" style="background:none;border:none;color:var(--text-3);cursor:pointer;padding:0 0 0 2px">↓</button><button class="btn-icon" data-rm="${i}" title="移除" style="background:none;border:none;color:var(--rose);cursor:pointer;padding:0 0 0 2px">×</button></span>`).join('') : '<span class="small muted">（空，将默认使用 deepseek-v4.1-flash）</span>'}</div>
@@ -1016,7 +1077,7 @@ export async function settings(ctx) {
           <dt>监听地址</dt><dd class="mono small">http://${esc(s.env.host)}:${esc(String(s.env.port))}</dd>
           <dt>供应商密钥</dt><dd class="mono small">data/runtime.json（权限 600，仅本机）</dd>
           <dt>用量账本</dt><dd class="mono small">data/usage.json（按天聚合，保留 60 天）</dd>
-          <dt>供应商目录</dt><dd class="mono small">data/catalog.json（23 家：AMD Radeon Cloud + Inferaft + 羊毛switch 目录 21 家）</dd>
+          <dt>供应商目录</dt><dd class="mono small">data/catalog.json（27 家：羊毛switch 目录 21 家 + 用户提供的 6 家）</dd>
         </div>
         <div class="row mt-12" style="gap:8px;flex-wrap:wrap">
           <a class="btn btn-sm" href="/api/usage?days=30" target="_blank" rel="noopener">${icon('download', 13)} 导出用量 JSON</a>

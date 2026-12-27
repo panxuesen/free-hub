@@ -58,6 +58,7 @@ export const ENV_KEY_MAP = {
   FORTYTWO_API_KEY: 'fortytwo',
   ZRO_API_KEY: 'zro',
   HMS_API_KEY: 'hms',
+  TOKENROUTER_API_KEY: 'tokenrouter',
 };
 
 /** 扫描 .env 中声明的所有 *_API_KEY，返回 [{ providerId, key, envName }]（未知前缀按小写连字符转换，如 MY_PROVIDER_API_KEY → my-provider） */

@@ -1165,6 +1165,79 @@
       }
     },
     {
+      "id": "tokenrouter",
+      "name": "TokenRouter",
+      "vendor": "TokenRouter",
+      "region": "海外",
+      "homepage": "https://www.tokenrouter.com",
+      "registerUrl": "https://www.tokenrouter.com",
+      "keyUrl": "https://www.tokenrouter.com/console/token",
+      "docsUrl": "https://www.tokenrouter.com/docs/tokenrouter-feature-guide/",
+      "baseUrl": "https://api.tokenrouter.com/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ],
+      "requirements": [
+        "邮箱注册",
+        "API Key（控制台创建）"
+      ],
+      "quotaShort": "免费模型 deepseek/deepseek-v4.1-flash-1214-free",
+      "quota": "免费模型 deepseek/deepseek-v4.1-flash-1214-free（模型倍率 0，输入/输出均 $0，官方标注 Free + Self-hosted Inference）；官方未公布免费模型的每日 token 上限，网关不自设阈值，按上游 429/402 信号自动熔断并在次日 00:00 恢复。",
+      "notes": "OpenAI 兼容：GET /v1/models（当前密钥仅 1 个模型 deepseek/deepseek-v4.1-flash-1214-free，上游实际模型 deepseek-v4.1-flash-1214）；POST /v1/chat/completions 支持 SSE 流式（stream_options.include_usage 返回 usage）、reasoning_effort none/low/high/max（其它档位由网关映射到最近档位）、工具调用，思考内容在 reasoning_content。非流式 max_tokens 上限 65536（超出返回 400 non_streaming_token_limit），流式可超过；鉴权失败返回 401 api_error。实测 2026-12-25：/v1/models 200，非流式/流式/工具调用/reasoning_effort none 与 max 均 200，流式带 usage。",
+      "source": "用户提供密钥（文档 https://www.tokenrouter.com/docs/tokenrouter-feature-guide/）",
+      "builtin": true,
+      "priority": 6,
+      "free": true,
+      "thinkingMode": "reasoning_effort",
+      "registration": {
+        "status": "connected",
+        "label": "已接入",
+        "detail": "用户提供 API Key（2026-12-25）。实测 GET /v1/models 200（1 个模型 deepseek/deepseek-v4.1-flash-1214-free）；POST /v1/chat/completions 非流式与流式均 200，reasoning_effort none/low/high/max 可用，工具调用正常，流式带 usage。",
+        "checkedAt": "2026-12-25"
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1214-free",
+          "canonical": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash 1214 (free)",
+          "modality": "text",
+          "context": 1048576,
+          "maxOutput": 65536,
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "free": true,
+          "available": true,
+          "note": "TokenRouter 免费模型（模型倍率 0），上游实际模型 deepseek-v4.1-flash-1214；1M 上下文、最大输出 65536；支持 reasoning_effort none/low/high/max、工具调用与流式 usage。",
+          "reasoning": {
+            "mode": "effort",
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          }
+        }
+      ],
+      "rules": {
+        "maxConcurrent": 4,
+        "windows": [
+          {
+            "id": "free_model",
+            "type": "tokens",
+            "period": "daily",
+            "limit": null,
+            "adaptive": true,
+            "model": "deepseek/deepseek-v4.1-flash-1214-free",
+            "note": "免费模型 deepseek/deepseek-v4.1-flash-1214-free（模型倍率 0）：官方未公布每日 token 上限，网关不自设阈值，按上游 429/402 信号自动熔断并在次日 00:00 恢复。"
+          }
+        ]
+      }
+    },
+    {
       "id": "aliyun-bailian",
       "name": "阿里云百炼",
       "vendor": "阿里云",
@@ -1955,5 +2028,5 @@
       }
     }
   ],
-  "sourceNote": "羊毛switch 目录（21 家免费）+ 用户提供的 Inferaft、AMD Radeon Cloud 密钥"
+  "sourceNote": "羊毛switch 目录（21 家免费）+ 用户提供的 Inferaft、AMD Radeon Cloud、AetherCompute、Fortytwo Network、Zro、100milionseek、TokenRouter 密钥"
 }
