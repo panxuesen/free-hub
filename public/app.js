@@ -351,10 +351,11 @@ function renderChatView(view, params) {
   const scrollBottom = (force = false) => { if (force || nearBottom()) els.messages.scrollTop = els.messages.scrollHeight; };
 
   const heroHtml = () => `<div class="chat-hero">
-      <h2>免费模型，一个入口</h2>
-      <p>已接入 <b class="text-2">AMD Radeon Cloud</b>（每日 $5 额度）与 <b class="text-2">Inferaft</b>（每日 5M tokens 免费）两家的 <b class="text-2">DeepSeek V4.1 Flash</b>：1M 上下文、视觉、工具调用与推理。供应商繁忙或额度用尽时自动回退。</p>
+      <div class="chat-emblem" aria-hidden="true">${icon('sparkles', 32)}</div>
+      <h2>今天，想探索什么？</h2>
+      <p>一个入口连接多家 AI 模型，自由选择，智能路由。<br>从一个问题开始，或选择下面的灵感。</p>
       <div class="suggest-grid">${SUGGESTS.map((s, i) => `<div class="suggest" data-suggest="${i}"><div class="sg-t">${icon('sparkles', 13)} ${esc(s.t)}</div><div class="sg-d">${esc(s.d)}</div></div>`).join('')}</div>
-      <div class="hero-feats"><span>${icon('shield', 13)} 双供应商自动回退</span><span>${icon('gift', 13)} 每日 $5 + 5M tokens 免费额度</span><span>${icon('lock', 13)} 密钥仅存本机</span><span>${icon('chart', 13)} 用量与成本可视化</span></div>
+      <div class="hero-feats"><span>${icon('shield', 13)} 智能供应商回退</span><span>${icon('lock', 13)} 密钥仅存本机</span><span>${icon('chart', 13)} 用量实时统计</span></div>
     </div>`;
 
   function renderMessages() {

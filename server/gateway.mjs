@@ -258,6 +258,7 @@ function buildUpstreamBody(body, { model, reasoning }, stream, provider) {
   }
   // 去掉本地专用字段
   delete out._hub;
+  if (provider.id === 'kado') out.safety_identifier ||= 'freehub-local-user';
   applyReasoning(out, model, provider, reasoning);
   if (stream) {
     out.stream = true;

@@ -2026,6 +2026,39 @@
           }
         ]
       }
+    },
+    {
+      "id": "kado",
+      "name": "Kado",
+      "vendor": "Kado",
+      "region": "海外",
+      "homepage": "https://kado.so",
+      "docsUrl": "https://kado.so/docs",
+      "baseUrl": "https://api.kado.so/v1",
+      "protocol": "openai",
+      "protocols": [
+        "OpenAI"
+      ],
+      "free": true,
+      "priority": 200,
+      "quotaShort": "每用户每日 1000 次 / 200万有效 tokens",
+      "quota": "UTC 00:00 重置；60 RPM，5 并发",
+      "notes": "面向消费者应用的 managed API；独立模型 kado，显式选择使用。",
+      "rules": {
+        "rpm": 60,
+        "maxConcurrent": 5,
+        "maxRequestBytes": 2097152
+      },
+      "models": [
+        {
+          "id": "kado",
+          "canonical": "kado",
+          "name": "Kado",
+          "context": 131072,
+          "free": true,
+          "available": true
+        }
+      ]
     }
   ],
   "sourceNote": "羊毛switch 目录（21 家免费）+ 用户提供的 Inferaft、AMD Radeon Cloud、AetherCompute、Fortytwo Network、Zro、100milionseek、TokenRouter 密钥"
